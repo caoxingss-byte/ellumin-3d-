@@ -54,6 +54,8 @@ select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding
 #tip{position:absolute;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:3px 8px;font-size:12.5px;display:none;white-space:nowrap;z-index:3}
 #mode{align-items:center;gap:8px;position:absolute;left:12px;top:10px;max-width:calc(100% - 24px);background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding:4px 4px 4px 10px;font-size:13px;display:none;z-index:2}#mode button{min-height:30px;padding:2px 10px;flex:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#quick{position:absolute;right:12px;top:10px;display:none;gap:6px;z-index:2;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 24px)}#quick button{min-height:36px;box-shadow:0 1px 4px rgba(0,0,0,.12)}#quick button:disabled{opacity:.45;cursor:default}#unhide{background:var(--pr);border-color:var(--pr);color:#fff}
+@media(max-width:760px){#mode{top:56px}}
 .ml{position:absolute;transform:translate(-50%,-50%);background:var(--cm);color:#fff;border-radius:5px;padding:2px 7px;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #sel{position:absolute;left:12px;bottom:12px;max-height:60%;overflow:auto;background:var(--pn);border:1px solid var(--ln);border-radius:9px;padding:10px 12px;max-width:min(360px,calc(100% - 24px));display:none;z-index:2}
 #sel b{font-size:15px;display:block;margin-bottom:2px;overflow-wrap:anywhere}#sel .k{color:var(--mut)}#sel .row button{min-height:30px;padding:3px 9px}
@@ -65,7 +67,7 @@ select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding
 <p>支持 .step / .stp / .iges / .igs / .brep。文件只在这台设备上解析，不会上传。</p>
 <button id="openBig" class="on">选择文件…</button><div id="recent"></div>
 </div></div>
-<div id="labels"></div><div id="mode"><span id="modeT"></span><button id="modeX" aria-label="退出测量">退出</button></div><div id="tip"></div><div id="sel"></div>
+<div id="labels"></div><div id="quick"><button id="undoBtn" disabled>↶ 撤销</button><button id="unhide" hidden></button></div><div id="mode"><span id="modeT"></span><button id="modeX" aria-label="退出测量">退出</button></div><div id="tip"></div><div id="sel"></div>
 <div id="load"><div class="box"><b id="lt">正在打开…</b><div class="note" id="ls"></div><div class="bar"><i></i></div></div></div>
 </div>
 <style>
@@ -197,7 +199,7 @@ function nameBodies(text,meshes){let prods;try{prods=stepBodies(text).filter(p=>
 // ---------- build ----------
 function colorFor(name){let h=0;for(const c of name)h=(h*31+c.codePointAt(0))>>>0;return PAL[h%PAL.length]}
 function build(res,name){
- clearMeasures();select(null);mgrp.clear();
+ clearMeasures();select(null);mgrp.clear();undoStack.length=0;
  parts.forEach(p=>{p.mesh.geometry.dispose();p.edge.geometry.dispose();root.remove(p.mesh)});parts=[];
  res.meshes.forEach((m,i)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.pos,3));
   if(m.nm)g.setAttribute('normal',new THREE.BufferAttribute(m.nm,3));g.setIndex(new THREE.BufferAttribute(m.idx,1));if(!m.nm)g.computeVertexNormals();g.computeBoundingBox();
@@ -210,7 +212,7 @@ function build(res,name){
  tree=res.root;markPaths(tree,[]);buildTree();
  const lb=new THREE.Box3();parts.forEach(p=>lb.union(p.mesh.geometry.boundingBox));lb.getCenter(modelC);
  $('fname').textContent=name+' · '+parts.length+' 个实体';
- setUp(autoUp());setView('iso');applyColors();applyXray();applySection();
+ setUp(autoUp());setView('iso');applyColors();applyXray();applySection();refreshQuick();
 }
 function markPaths(n,path){const p=n.name?[...path,n.name]:path;(n.meshes||[]).forEach(i=>parts[i]&&(parts[i].path=p.join(' / ')));(n.children||[]).forEach(c=>markPaths(c,p))}
 function applyColors(){const o=$('orig').checked;parts.forEach(p=>p.mesh.material.color.copy(o?p.orig:p.auto))}
@@ -258,7 +260,7 @@ function row(label,ids,d,caret,sw){const el=document.createElement('div');el.cla
  const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.setAttribute('aria-label','显示 '+label);
  h.append(car,cb);if(sw){const s=document.createElement('span');s.className='sw';s.style.background=sw;h.append(s)}
  const t=document.createElement('span');t.className='t';t.textContent=label;t.title=label;const c=document.createElement('span');c.className='c';c.textContent=ids.length>1?'×'+ids.length:'';h.append(t,c);el.append(h);
- cb.onclick=e=>{e.stopPropagation();ids.forEach(i=>parts[i].mesh.visible=cb.checked);syncChecks()};
+ cb.onclick=e=>{e.stopPropagation();const want=cb.checked;cb.checked=!want;snapVis();ids.forEach(i=>parts[i].mesh.visible=want);syncChecks();refreshQuick()};
  h.onclick=()=>select(ids);rows.push({h,cb,ids});return{el,car}}
 function buildTree(){rows.length=0;const box=$('tree');box.textContent='';box.className='';
  let n=tree;while(n&&!(n.meshes||[]).length&&(n.children||[]).length==1)n=n.children[0];
@@ -271,12 +273,18 @@ function buildTree(){rows.length=0;const box=$('tree');box.textContent='';box.cl
   Object.entries(by).forEach(([nm,a])=>kids.append(row(nm,a,d+1,false,'#'+parts[a[0]].auto.getHexString()).el))};
  walk(n,0,box)}
 function syncChecks(){rows.forEach(r=>r.cb.checked=r.ids.some(i=>parts[i].mesh.visible))}
-$('showAll').onclick=()=>{parts.forEach(p=>{p.mesh.visible=true;p.ghost=false});applyXray();syncChecks()};
+$('showAll').onclick=()=>{snapVis();parts.forEach(p=>{p.mesh.visible=true;p.ghost=false});applyXray();syncChecks();refreshQuick()};
 $('collapse').onclick=()=>document.querySelectorAll('#tree .tn>div:last-child').forEach(k=>{if(k.classList.contains('th'))return;k.hidden=true;const c=k.parentElement.querySelector('.car');if(c&&c.textContent)c.textContent='▸'});
 // tabs
 const side=$('side');function sheet(min){side.classList.toggle('min',min);$('sheetT').textContent=min?'▴':'▾'}
 if(innerWidth<=760)sheet(true);$('sheetT').onclick=()=>sheet(!side.classList.contains('min'));
 document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.onclick=()=>{if(innerWidth<=760&&b.classList.contains('on')&&!side.classList.contains('min')){sheet(true);return}sheet(false);document.querySelectorAll('#tabs button[data-t],.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('p-'+b.dataset.t).classList.add('on')});
+// ---------- undo ----------
+const undoStack=[];
+function snapVis(){const v=parts.map(p=>[p.mesh.visible,!!p.ghost]);undoStack.push(()=>{parts.forEach((p,i)=>{if(!v[i])return;p.mesh.visible=v[i][0];p.ghost=v[i][1]});applyXray();syncChecks()});if(undoStack.length>100)undoStack.shift();refreshQuick()}
+function undo(){const f=undoStack.pop();if(f)f();refreshQuick()}
+function refreshQuick(){const n=parts.filter(p=>!p.mesh.visible).length;const u=$('unhide');u.hidden=!n;u.textContent='显示全部 · '+n+' 个已隐藏';$('undoBtn').disabled=!undoStack.length;$('quick').style.display=parts.length?'flex':'none'}
+$('undoBtn').onclick=undo;$('unhide').onclick=()=>{snapVis();parts.forEach(p=>p.mesh.visible=true);syncChecks();refreshQuick()};
 // ---------- selection ----------
 let sel=[];
 function select(ids){sel.forEach(i=>parts[i]&&parts[i].mesh.material.emissive.set(0));sel=ids||[];sel.forEach(i=>parts[i].mesh.material.emissive.set(0x0b4f8a));
@@ -287,7 +295,7 @@ function select(ids){sel.forEach(i=>parts[i]&&parts[i].mesh.material.emissive.se
  box.innerHTML='';const t=document.createElement('b');t.textContent=sel.length>1?p.name+(sel.every(i=>parts[i].name==p.name)?'':' 等')+'（'+sel.length+' 个）':p.name;box.append(t);
  const add=(k,v)=>{const d=document.createElement('div');const s1=document.createElement('span');s1.className='k';s1.textContent=k+'：';d.append(s1,v);box.append(d)};
  if(p.path)add('位置',p.path);add('外形',`${fmt(s.x)} × ${fmt(s.y)} × ${fmt(s.z)} mm`);if(sel.length==1)add('同名零件',same+' 个');
- const bt=document.createElement('div');bt.className='row';[['隐藏',()=>{sel.forEach(i=>parts[i].mesh.visible=false);syncChecks();select(null)}],['只显示它',()=>{parts.forEach((q,i)=>q.mesh.visible=sel.includes(i));syncChecks()}],['半透明',()=>{sel.forEach(i=>parts[i].ghost=!parts[i].ghost);applyXray()}],['对准',()=>focusBox(b)]].forEach(([l,f])=>{const x=document.createElement('button');x.textContent=l;x.onclick=f;bt.append(x)});box.append(bt);box.style.display='block'}
+ const bt=document.createElement('div');bt.className='row';[['隐藏',()=>{snapVis();sel.forEach(i=>parts[i].mesh.visible=false);syncChecks();select(null);refreshQuick()}],['只显示它',()=>{snapVis();parts.forEach((q,i)=>q.mesh.visible=sel.includes(i));syncChecks();refreshQuick()}],['半透明',()=>{snapVis();sel.forEach(i=>parts[i].ghost=!parts[i].ghost);applyXray()}],['对准',()=>focusBox(b)]].forEach(([l,f])=>{const x=document.createElement('button');x.textContent=l;x.onclick=f;bt.append(x)});box.append(bt);box.style.display='block'}
 function worldBoxOf(i){const p=parts[i];p.mesh.updateMatrixWorld(true);const g=p.mesh.geometry,a=g.attributes.position,b=new THREE.Box3(),v=new THREE.Vector3();
  for(let k=0;k<a.count;k++){v.fromBufferAttribute(a,k).applyQuaternion(root.quaternion);b.expandByPoint(v)}return b}
 function focusBox(b){const c=b.getCenter(new THREE.Vector3()).applyMatrix4(new THREE.Matrix4().makeTranslation(root.position.x,root.position.y,root.position.z));
@@ -338,13 +346,14 @@ function setMode(m){mode=mode==m?'':m;pend=[];clearHover();document.querySelecto
  $('mode').style.display=mode?'flex':'none';$('modeT').textContent=txt||'';r.domElement.style.cursor=mode?'crosshair':''}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));$('floorBtn').onclick=()=>setMode('floor');
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'&&e.target.type!='range'&&e.target.type!='checkbox')return;if(e.key=='Escape'){if(pend.length){pend=[];clearHover();setMode(mode);setMode(mode)}else if(mode)setMode(mode);else select(null)}
- if(e.key=='f'||e.key=='F')setView('fit');if((e.key=='Delete'||e.key=='Backspace')&&sel.length&&!mode){sel.forEach(i=>parts[i].mesh.visible=false);syncChecks();select(null)}});
+ if(e.key=='f'||e.key=='F')setView('fit');if((e.key=='Delete'||e.key=='Backspace')&&sel.length&&!mode){snapVis();sel.forEach(i=>parts[i].mesh.visible=false);syncChecks();select(null);refreshQuick()}
+ if((e.metaKey||e.ctrlKey)&&(e.key=='z'||e.key=='Z')&&!e.shiftKey){e.preventDefault();undo()}});
 function line(a,b,dash){const g=new THREE.BufferGeometry().setFromPoints([a,b]);const m=dash?new THREE.LineDashedMaterial({color:MRED,dashSize:R/120,gapSize:R/200,depthTest:false}):new THREE.LineBasicMaterial({color:MRED,depthTest:false});const l=new THREE.Line(g,m);if(dash)l.computeLineDistances();l.renderOrder=10;return l}
 function dot(p,s=1){const m=new THREE.Mesh(new THREE.SphereGeometry(R/260*s,12,8),new THREE.MeshBasicMaterial({color:MRED,depthTest:false}));m.position.copy(p);m.renderOrder=11;return m}
 function faceMesh(f,col,op=.55){const pos=parts[f.pi].mesh.geometry.attributes.position,a=new Float32Array(f.tris.length*3);f.tris.forEach((k,i)=>{a[3*i]=pos.getX(k);a[3*i+1]=pos.getY(k);a[3*i+2]=pos.getZ(k)});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false}));m.renderOrder=9;return m}
 function addMeasure(kind,val,detail,objs,at){const g=new THREE.Group();objs.forEach(o=>g.add(o));mgrp.add(g);const el=document.createElement('div');el.className='ml';el.textContent=val;$('labels').append(el);
- measures.push({id:++mid,kind,val,detail,g,el,at});renderList()}
+ const m={id:++mid,kind,val,detail,g,el,at};measures.push(m);renderList();undoStack.push(()=>{m.g.removeFromParent();m.el.remove();measures=measures.filter(q=>q!=m);renderList()});refreshQuick()}
 function renderList(){const l=$('mlist');l.textContent='';l.className=measures.length?'':'note';if(!measures.length){l.textContent='还没有测量结果。';return}
  measures.forEach((m,k)=>{const d=document.createElement('div');d.className='mi';const t=document.createElement('div');const v=document.createElement('div');v.className='v';v.textContent=m.val;
   const s=document.createElement('div');s.className='d';s.textContent=(k+1)+'. '+m.kind+(m.detail?' · '+m.detail:'');t.append(v,s);const x=document.createElement('button');x.textContent='删除';x.onclick=()=>{m.g.removeFromParent();m.el.remove();measures=measures.filter(q=>q!=m);renderList()};d.append(t,x);l.append(d)})}
@@ -399,5 +408,5 @@ window.openFromNative=async(tok,name)=>{try{const b=await (await fetch(OCCT+'ope
 try{window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.ready&&window.webkit.messageHandlers.ready.postMessage(1)}catch(e){}
 size();loop();window.__app={pick,setUp,explode,select,openBuf,parts:()=>parts,setMode,onClick,toScreen,measures:()=>measures,setView,cam,root,faceInfo,faceOf};
 </script>
-<script>if("serviceWorker" in navigator&&location.protocol=="https:"||location.hostname=="localhost")navigator.serviceWorker&&navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>if(("serviceWorker" in navigator)&&(location.protocol=="https:"||location.hostname=="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body></html>
