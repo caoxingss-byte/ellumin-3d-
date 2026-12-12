@@ -30,6 +30,7 @@ h3{font-size:13px;margin:14px 0 6px;color:var(--mut);font-weight:600}h3:first-ch
 input[type=range]{flex:1;accent-color:var(--pr)}input[type=checkbox]{accent-color:var(--pr);width:16px;height:16px}
 select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding:5px 8px;min-height:34px}
 .note{color:var(--mut);font-size:12.5px;margin:6px 0}
+.d2{display:none!important}.m2d .d2{display:block!important}.m2d span.d2,.m2d small.d2{display:inline!important}.m2d button small.d2{display:block!important}.m2d .d3{display:none!important}
 #sheetT{display:none}
 @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
 #side{border-left:0;border-top:1px solid var(--ln);max-height:48dvh;padding-bottom:env(safe-area-inset-bottom)}#side.min .pane{display:none!important}
@@ -40,7 +41,7 @@ select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding
 <div id="app">
 <div id="bar"><h1><svg class="wm" viewBox="664.0 147 1450.0 344.0" role="img" aria-label="Ellumin"><path d="M668,227 674,215 684,209 912,209 913,244 911,260 720,261 720,321 890,322 890,373 721,374 720,434 911,435 913,459 912,486 686,487 674,480 668,467Z M955,209 1006,209 1006,487 955,487Z M1049,209 1100,209 1100,487 1049,486Z M2047,256 2052,243 2057,237 2070,230 2083,229 2095,233 2105,242 2110,253 2110,268 2106,278 2094,289 2086,292 2072,292 2060,287 2053,280 2048,270Z M2052,259 2053,268 2057,276 2064,283 2074,287 2084,287 2093,283 2101,275 2105,266 2105,255 2101,246 2094,239 2085,235 2072,235 2065,238 2056,247Z M2067,243 2085,242 2092,246 2093,254 2090,259 2085,261 2090,266 2094,275 2090,275 2080,261 2071,261 2071,275 2067,275Z M2071,247 2072,257 2084,257 2088,254 2088,249 2084,246Z M1143,293 1144,279 1195,280 1196,420 1204,431 1213,435 1261,435 1272,429 1278,419 1279,280 1330,279 1330,424 1327,437 1321,450 1304,470 1284,482 1271,486 1211,487 1196,484 1182,478 1161,461 1148,439 1144,424Z M1372,375 1373,344 1377,327 1393,302 1406,291 1417,285 1441,279 1493,279 1518,286 1535,297 1540,292 1555,284 1575,279 1627,279 1646,283 1663,292 1679,307 1693,335 1695,347 1695,486 1644,487 1643,485 1643,348 1640,341 1630,332 1615,330 1577,331 1570,334 1562,343 1560,350 1559,487 1508,487 1508,350 1506,343 1498,334 1491,331 1474,330 1441,331 1432,336 1426,345 1424,362 1424,487 1373,487Z M1737,291 1738,279 1789,279 1789,487 1738,487Z M1832,349 1836,328 1847,308 1861,294 1879,284 1899,279 1952,279 1972,284 1988,293 2007,313 2014,327 2018,343 2019,486 1967,486 1966,346 1957,334 1950,331 1911,330 1894,334 1888,339 1884,347 1883,487 1833,487Z" fill="currentColor" fill-rule="evenodd"/><circle cx="1763" cy="215" r="64" fill="#C5F4D1"/><circle cx="1763" cy="215" r="35" fill="#21D641"/></svg><span>3D 查看器</span></h1><span id="fname"></span><span class="sp"></span>
 <div class="grp"><button id="openBtn" class="on">打开文件</button><input type="file" id="file" hidden></div>
-<div class="grp" id="views"><button data-v="iso">等轴测</button><button data-v="front">前</button><button data-v="back">后</button><button data-v="left">左</button><button data-v="right">右</button><button data-v="top">顶</button><button data-v="fit" title="F">适应</button></div>
+<div class="grp" id="views"><button data-v="iso" class="d3">等轴测</button><button data-v="front" class="d3">前</button><button data-v="back" class="d3">后</button><button data-v="left" class="d3">左</button><button data-v="right" class="d3">右</button><button data-v="top" class="d3">顶</button><button data-v="fit" title="F">适应</button></div>
 </div>
 <style>
 #drop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -63,8 +64,8 @@ select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding
 <div id="view">
 <div id="drop"><div class="card">
 <svg viewBox="0 0 300 190" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M40 120 150 160 260 120 150 80Z" fill="currentColor" fill-opacity=".08"/><path d="M80 112V62l60 22v50l-60-22Z" fill="currentColor" fill-opacity=".18"/><path d="M140 84l60-22v50l-60 22" fill="currentColor" fill-opacity=".3"/><path d="M80 62l60-22 60 22-60 22Z" fill="currentColor" fill-opacity=".1"/><path d="M58 128 150 162" stroke="#E0522A" stroke-dasharray="4 4"/><circle cx="58" cy="128" r="4" fill="#E0522A" stroke="none"/><circle cx="150" cy="162" r="4" fill="#E0522A" stroke="none"/><text x="78" y="166" fill="#E0522A" stroke="none" font-size="13" font-family="Literata,serif">1 450.0 mm</text></svg>
-<h2 id="dropH">把 STEP 文件拖到这里</h2>
-<p>支持 .step / .stp / .iges / .igs / .brep。文件只在这台设备上解析，不会上传。</p>
+<h2 id="dropH">把 CAD 文件拖到这里</h2>
+<p>三维：STEP、IGES、BREP、STL、OBJ　二维图纸：DWG、DXF<br>文件只在这台设备上解析，不会上传。</p>
 <button id="openBig" class="on">选择文件…</button> <button id="retry" hidden>重试</button><div id="eng" class="eng"></div><div id="recent"></div>
 </div></div>
 <div id="labels"></div><div id="quick"><button id="undoBtn" disabled>↶ 撤销</button><button id="unhide" hidden></button></div><div id="mode"><span id="modeT"></span><button id="modeX" aria-label="退出测量">退出</button></div><div id="tip"></div><div id="sel"></div>
@@ -74,7 +75,7 @@ select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding
 .tn{margin-left:calc(var(--d)*14px)}.th{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;cursor:pointer}
 .th:hover{background:var(--hv)}.th.sel{background:var(--prl)}.th .c{margin-left:auto;color:var(--mut);font-size:12.5px;flex:none}
 .th .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.th .car{width:12px;flex:none;color:var(--mut);font-size:11px}
-.sw{width:11px;height:11px;border-radius:3px;flex:none}
+.sw{width:11px;height:11px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .mi{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border:1px solid var(--ln);border-radius:8px;margin:6px 0}
 .mi .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}.mi .d{color:var(--mut);font-size:12.5px}.mi button{margin-left:auto;min-height:28px;padding:2px 8px;flex:none}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools button{text-align:left;min-height:44px}
@@ -82,20 +83,22 @@ select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding
 </style>
 <div id="side">
 <div id="tabs"><button data-t="tree" class="on">结构</button><button data-t="meas">测量</button><button data-t="disp">显示</button><button id="sheetT" aria-label="展开或收起面板">▴</button></div>
-<div class="pane on" id="p-tree"><div class="row"><button id="showAll">显示全部</button><button id="collapse">全部折叠</button></div><div id="tree" class="note">打开文件后在这里显示装配树。</div></div>
+<div class="pane on" id="p-tree"><div class="row"><button id="showAll">显示全部</button><button id="collapse" class="d3">全部折叠</button></div><div id="tree" class="note">打开文件后在这里显示装配树。</div></div>
 <div class="pane" id="p-meas">
 <h3>测量工具</h3>
 <div class="tools">
-<button data-m="pt">点到点<small>吸附角点</small></button>
-<button data-m="dia">孔 / 圆柱<small>直径、半径</small></button>
-<button data-m="face">面到面<small>距离、夹角、孔距</small></button>
-<button data-m="box">零件尺寸<small>外形包络</small></button>
+<button data-m="pt">点到点<small class="d3">吸附角点</small><small class="d2">吸附端点、圆心</small></button>
+<button data-m="dia"><span class="d3">孔 / 圆柱</span><span class="d2">圆 / 圆弧</span><small>直径、半径</small></button>
+<button data-m="face" class="d3">面到面<small>距离、夹角、孔距</small></button>
+<button data-m="box" class="d3">零件尺寸<small>外形包络</small></button>
 </div>
-<p class="note">点左上角的“退出”（电脑上也可按 Esc）结束测量。测量时爆炸视图会自动收回。单位为毫米。</p>
+<p class="note">点左上角的“退出”（电脑上也可按 Esc）结束测量。测量时爆炸视图会自动收回。三维模型单位为毫米，图纸按文件里设定的单位。</p>
 <div class="row"><h3 style="margin:8px 0 0">结果</h3><span class="sp"></span><button id="copyM">复制</button><button id="clearM">清空</button></div>
 <div id="mlist" class="note">还没有测量结果。</div>
 </div>
 <div class="pane" id="p-disp">
+<div class="d2"><h3>图纸</h3><div class="row"><label><input type="checkbox" id="t2txt" checked>显示文字</label><label><input type="checkbox" id="t2fill" checked>显示填充</label></div><p class="note">单指或左键拖动平移，双指或滚轮缩放。图层在“图层”页里开关。</p></div>
+<div class="d3">
 <h3>摆放方向</h3>
 <div class="row"><button id="autoUp">自动摆正</button><button data-up="y">Y 向上</button><button data-up="z">Z 向上</button><button data-up="x">X 向上</button></div>
 <div class="row"><button id="floorBtn">点选一个平面作为底面</button></div>
@@ -110,6 +113,7 @@ select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding
 </div>
 </div>
 </div>
+</div>
 
 <script type="module">
 import * as THREE from './vendor.js';import {OrbitControls} from './vendor.js';
@@ -117,12 +121,13 @@ const $=id=>document.getElementById(id),OCCT=new URL('./',location.href).href;
 const view=$('view'),PAL=['#5b7fa6','#c9ced6','#d9823b','#3f4a59','#7a9e7e','#a6785b','#8f86b8','#b8b07a','#5f9ea8','#a85b6e','#7d8792','#9fb7cf'];
 // ---------- renderer ----------
 const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;view.prepend(r.domElement);
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,1,1e6),ctr=new OrbitControls(cam,r.domElement);ctr.enableDamping=true;ctr.dampingFactor=.12;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,1,1e6),ctr=new OrbitControls(cam,r.domElement);ctr.enableDamping=true;ctr.addEventListener('start',()=>{camMoved=true});ctr.dampingFactor=.12;
 scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f96,1.5));const L1=new THREE.DirectionalLight(0xffffff,1.5);cam.add(L1);L1.position.set(.6,1,.4);scene.add(cam);
 const L2=new THREE.DirectionalLight(0xffffff,.5);L2.position.set(-1,-.4,-1);scene.add(L2);
 const root=new THREE.Group();scene.add(root);const mgrp=new THREE.Group();root.add(mgrp);
 let grid=null,R=1000,parts=[],tree=null,modelC=new THREE.Vector3(),clip=new THREE.Plane(new THREE.Vector3(1,0,0),0),wbox=new THREE.Box3();
-function size(){const w=view.clientWidth,h=view.clientHeight;r.setSize(w,h);cam.aspect=w/Math.max(h,1);cam.updateProjectionMatrix()}
+let camMoved=false;
+function size(){const w=view.clientWidth,h=view.clientHeight;r.setSize(w,h);cam.aspect=w/Math.max(h,1);cam.updateProjectionMatrix();if(!camMoved){if(typeof is2d!='undefined'&&is2d)fit2d();else if(typeof parts!='undefined'&&parts.length)setView('iso')}}
 new ResizeObserver(size).observe(view);
 // ---------- loading ----------
 // ---- engine: downloaded once with real progress, then handed to a worker (no network inside the worker) ----
@@ -166,8 +171,11 @@ function stage(s){$('ls').dataset.s=s;$('ls').textContent=s}
 let pendingOpen=null;
 function failOpen(msg){busy(false);$('drop').style.display='flex';$('drop').querySelector('p').textContent=msg}
 async function openBuf(buf,name,save=true){
- const ext=(name.split('.').pop()||'').toLowerCase();if(!/^(step|stp|iges|igs|brep|brp)$/.test(ext)){failOpen('「'+name+'」不是 STEP / IGES / BREP 文件，请重新选择。');return}$('drop').style.display='none';busy(true,'正在打开 '+name);stage(engine?'启动解析引擎':(engineMsg||'正在下载解析引擎…'));
- if(save)saveRecent(name,buf);pendingOpen=[buf,name];
+ const ext=(name.split('.').pop()||'').toLowerCase();if(!/^(step|stp|iges|igs|brep|brp|stl|obj|dwg|dxf)$/.test(ext)){failOpen('「'+name+'」不是支持的格式。可以打开 STEP、IGES、BREP、STL、OBJ、DWG、DXF 文件。');return}
+ $('drop').style.display='none';busy(true,'正在打开 '+name);if(save)saveRecent(name,buf);pendingOpen=[buf,name];
+ if(ext=='dwg'||ext=='dxf'){await open2d(buf,name,ext);return}
+ if(ext=='stl'||ext=='obj'){pendingOpen=null;stage('解析网格');await new Promise(r=>setTimeout(r,30));let mr;try{mr=meshFile(buf,ext,name)}catch(e){failOpen('打开失败：'+e.message);return}stage('构建模型');await new Promise(r=>setTimeout(r,20));build(mr,name);busy(false);return}
+ stage(engine?'启动解析引擎':(engineMsg||'正在下载解析引擎…'));
  try{await loadEngine()}catch(e){$('eng').textContent='';failOpen('解析引擎下载失败：'+e.message+'。文件还没打开，换个网络（比如从 5G 换到 Wi-Fi）后点下面的“重试”。');$('retry').hidden=false;return}
  pendingOpen=null;$('retry').hidden=true;
  let res=null,errMsg='';
@@ -223,7 +231,7 @@ function nameBodies(text,meshes){let prods;try{prods=stepBodies(text).filter(p=>
 // ---------- build ----------
 function colorFor(name){let h=0;for(const c of name)h=(h*31+c.codePointAt(0))>>>0;return PAL[h%PAL.length]}
 function build(res,name){
- clearMeasures();select(null);mgrp.clear();undoStack.length=0;
+ leave2D();clearMeasures();select(null);mgrp.clear();undoStack.length=0;
  parts.forEach(p=>{p.mesh.geometry.dispose();p.edge.geometry.dispose();root.remove(p.mesh)});parts=[];
  res.meshes.forEach((m,i)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.pos,3));
   if(m.nm)g.setAttribute('normal',new THREE.BufferAttribute(m.nm,3));g.setIndex(new THREE.BufferAttribute(m.idx,1));if(!m.nm)g.computeVertexNormals();g.computeBoundingBox();
@@ -236,7 +244,7 @@ function build(res,name){
  tree=res.root;markPaths(tree,[]);buildTree();
  const lb=new THREE.Box3();parts.forEach(p=>lb.union(p.mesh.geometry.boundingBox));lb.getCenter(modelC);
  $('fname').textContent=name+' · '+parts.length+' 个实体';
- setUp(autoUp());setView('iso');applyColors();applyXray();applySection();refreshQuick();
+ setUp(autoUp());camMoved=false;setView('iso');applyColors();applyXray();applySection();refreshQuick();
 }
 function markPaths(n,path){const p=n.name?[...path,n.name]:path;(n.meshes||[]).forEach(i=>parts[i]&&(parts[i].path=p.join(' / ')));(n.children||[]).forEach(c=>markPaths(c,p))}
 function applyColors(){const o=$('orig').checked;parts.forEach(p=>p.mesh.material.color.copy(o?p.orig:p.auto))}
@@ -259,11 +267,13 @@ function reframe(){root.position.set(0,0,0);root.updateMatrixWorld(true);wbox.ma
  if(grid){scene.remove(grid);grid.geometry.dispose()}const s=Math.pow(10,Math.round(Math.log10(R*2.4)));
  grid=new THREE.GridHelper(s*2,40,0x8893a0,0x8893a0);grid.material.transparent=true;grid.material.opacity=.22;grid.position.y=wbox.min.y-R*.002;grid.visible=$('grid').checked;scene.add(grid);applySection()}
 const DIRS={iso:[-1.1,.85,1.3],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,.0001]};
-function setView(v){if(!parts.length)return;let d=DIRS[v];if(v=='fit'){d=cam.position.clone().sub(ctr.target).normalize().toArray()}
+function setView(v){if(is2d){fit2d();return}if(!parts.length)return;let d=DIRS[v];if(v=='fit'){d=cam.position.clone().sub(ctr.target).normalize().toArray()}
  const a=new THREE.Vector3(...d).normalize().multiplyScalar(R/Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*.8/Math.min(1,Math.max(cam.aspect,.45)));cam.position.copy(a);ctr.target.set(0,0,0);ctr.update()}
 $('views').onclick=e=>{const v=e.target.dataset.v;if(v)setView(v)};
 document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const v={x:[1,0,0],y:[0,1,0],z:[0,0,1]}[b.dataset.up];setUp(new THREE.Vector3(...v));setView('iso')});
 $('autoUp').onclick=()=>{setUp(autoUp());setView('iso')};
+$('t2txt').onchange=e=>d2&&d2.objs.forEach(g=>g.children.forEach(c=>{if(c.userData.text)c.visible=e.target.checked}));
+$('t2fill').onchange=e=>d2&&d2.objs.forEach(g=>g.children.forEach(c=>{if(c.isMesh)c.visible=e.target.checked}));
 $('grid').onchange=e=>grid&&(grid.visible=e.target.checked);
 $('edges').onchange=e=>parts.forEach(p=>p.edge.visible=e.target.checked);
 function applyXray(){const x=$('xray').checked;parts.forEach(p=>{const m=p.mesh.material,t=x||p.ghost;m.transparent=t;m.opacity=t?.3:1;m.depthWrite=!t})}
@@ -297,18 +307,19 @@ function buildTree(){rows.length=0;const box=$('tree');box.textContent='';box.cl
   Object.entries(by).forEach(([nm,a])=>kids.append(row(nm,a,d+1,false,'#'+parts[a[0]].auto.getHexString()).el))};
  walk(n,0,box)}
 function syncChecks(){rows.forEach(r=>r.cb.checked=r.ids.some(i=>parts[i].mesh.visible))}
-$('showAll').onclick=()=>{snapVis();parts.forEach(p=>{p.mesh.visible=true;p.ghost=false});applyXray();syncChecks();refreshQuick()};
+$('showAll').onclick=()=>{if(is2d){showLayers();return}snapVis();parts.forEach(p=>{p.mesh.visible=true;p.ghost=false});applyXray();syncChecks();refreshQuick()};
 $('collapse').onclick=()=>document.querySelectorAll('#tree .tn>div:last-child').forEach(k=>{if(k.classList.contains('th'))return;k.hidden=true;const c=k.parentElement.querySelector('.car');if(c&&c.textContent)c.textContent='▸'});
 // tabs
 const side=$('side');function sheet(min){side.classList.toggle('min',min);$('sheetT').textContent=min?'▴':'▾'}
 if(innerWidth<=760)sheet(true);$('sheetT').onclick=()=>sheet(!side.classList.contains('min'));
 document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.onclick=()=>{if(innerWidth<=760&&b.classList.contains('on')&&!side.classList.contains('min')){sheet(true);return}sheet(false);document.querySelectorAll('#tabs button[data-t],.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('p-'+b.dataset.t).classList.add('on')});
 // ---------- undo ----------
+function showLayers(){if(!d2)return;snapLayers();d2.objs.forEach(g=>{g.visible=true;g.userData.layer.cb.checked=true});refreshQuick()}
 const undoStack=[];
 function snapVis(){const v=parts.map(p=>[p.mesh.visible,!!p.ghost]);undoStack.push(()=>{parts.forEach((p,i)=>{if(!v[i])return;p.mesh.visible=v[i][0];p.ghost=v[i][1]});applyXray();syncChecks()});if(undoStack.length>100)undoStack.shift();refreshQuick()}
 function undo(){const f=undoStack.pop();if(f)f();refreshQuick()}
-function refreshQuick(){const n=parts.filter(p=>!p.mesh.visible).length;const u=$('unhide');u.hidden=!n;u.textContent='显示全部 · '+n+' 个已隐藏';$('undoBtn').disabled=!undoStack.length;$('quick').style.display=parts.length?'flex':'none'}
-$('undoBtn').onclick=undo;$('unhide').onclick=()=>{snapVis();parts.forEach(p=>p.mesh.visible=true);syncChecks();refreshQuick()};
+function refreshQuick(){const n=is2d&&d2?d2.objs.filter(g=>!g.visible).length:parts.filter(p=>!p.mesh.visible).length;const u=$('unhide');u.hidden=!n;u.textContent='显示全部 · '+n+' 个已隐藏';$('undoBtn').disabled=!undoStack.length;$('quick').style.display=parts.length||is2d?'flex':'none';if(is2d)$('unhide').textContent='显示全部 · '+n+' 个图层已关'}
+$('undoBtn').onclick=undo;$('unhide').onclick=()=>{if(is2d){showLayers();return}snapVis();parts.forEach(p=>p.mesh.visible=true);syncChecks();refreshQuick()};
 // ---------- selection ----------
 let sel=[];
 function select(ids){sel.forEach(i=>parts[i]&&parts[i].mesh.material.emissive.set(0));sel=ids||[];sel.forEach(i=>parts[i].mesh.material.emissive.set(0x00708a));
@@ -342,12 +353,16 @@ function faceInfo(pi,fi){const P=parts[pi];if(P.fc[fi])return P.fc[fi];const g=P
  ids.forEach(k=>{n.fromBufferAttribute(nor,k).normalize();mean.add(n);const a=n.toArray();for(let i=0;i<3;i++)for(let j=0;j<3;j++)M[i][j]+=a[i]*a[j]/ids.length});
  const info={pi,fi,tris,area,cen,type:'other'};mean.normalize();
  if(ids.every(k=>n.fromBufferAttribute(nor,k).normalize().dot(mean)>.9995)){info.type='plane';info.n=mean.clone()}
- else{const e=jacobi(M);if(e[0].l<2e-4&&e[1].l>5e-3){const d=e[0].v.normalize(),u=new THREE.Vector3(1,0,0);if(Math.abs(u.dot(d))>.9)u.set(0,1,0);u.sub(d.clone().multiplyScalar(u.dot(d))).normalize();const w=d.clone().cross(u);
-  const S=[[0,0,0],[0,0,0],[0,0,0]],b=[0,0,0],p=new THREE.Vector3(),rows2=[];
-  ids.forEach(k=>{p.fromBufferAttribute(pos,k);n.fromBufferAttribute(nor,k);let nx=n.dot(u),ny=n.dot(w);const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const px=p.dot(u),py=p.dot(w);rows2.push([px,py,nx,ny]);
-   [[1,0,nx,px],[0,1,ny,py]].forEach(([x,y,z,v])=>{const q=[x,y,z];for(let i=0;i<3;i++){b[i]+=q[i]*v;for(let j=0;j<3;j++)S[i][j]+=q[i]*q[j]}})});
-  const sol=solve3(S,b);if(sol){const[ax,ay,rr]=sol;let err=0;rows2.forEach(([px,py,nx,ny])=>{err+=(px-ax-rr*nx)**2+(py-ay-rr*ny)**2});err=Math.sqrt(err/rows2.length);
-   if(Math.abs(rr)>1e-3&&err<Math.max(.01*Math.abs(rr),.03)){info.type='cyl';info.r=Math.abs(rr);info.d=d;const a0=u.clone().multiplyScalar(ax).add(w.clone().multiplyScalar(ay));info.ax=a0.add(d.clone().multiplyScalar(cen.clone().sub(a0).dot(d)))}}}}
+ else{const TM=[[0,0,0],[0,0,0],[0,0,0]];let tw=0;const A3=new THREE.Vector3(),B3=new THREE.Vector3(),C3=new THREE.Vector3();
+  for(let q=0;q<tris.length;q+=3){A3.fromBufferAttribute(pos,tris[q]);B3.fromBufferAttribute(pos,tris[q+1]);C3.fromBufferAttribute(pos,tris[q+2]);const nn=B3.clone().sub(A3).cross(C3.clone().sub(A3));const ar=nn.length();if(ar<1e-12)continue;nn.multiplyScalar(1/ar);const a=nn.toArray();for(let i=0;i<3;i++)for(let j=0;j<3;j++)TM[i][j]+=a[i]*a[j]*ar;tw+=ar}
+  if(tw>0)for(let i=0;i<3;i++)for(let j=0;j<3;j++)TM[i][j]/=tw;
+  const e=jacobi(TM);if(e[0].l<2e-3&&e[1].l>5e-3){const d=e[0].v.normalize(),u=new THREE.Vector3(1,0,0);if(Math.abs(u.dot(d))>.9)u.set(0,1,0);u.sub(d.clone().multiplyScalar(u.dot(d))).normalize();const w=d.clone().cross(u);
+   // algebraic circle fit (Kasa) of the projected vertices
+   const p=new THREE.Vector3(),pts=[];let mx=0,my=0;ids.forEach(k=>{p.fromBufferAttribute(pos,k);const x=p.dot(u),y=p.dot(w);pts.push([x,y]);mx+=x;my+=y});mx/=pts.length;my/=pts.length;
+   const S=[[0,0,0],[0,0,0],[0,0,0]],bb=[0,0,0];pts.forEach(([x0,y0])=>{const x=x0-mx,y=y0-my,z=-(x*x+y*y),q=[x,y,1];for(let i=0;i<3;i++){bb[i]+=q[i]*z;for(let j=0;j<3;j++)S[i][j]+=q[i]*q[j]}});
+   const sol=solve3(S,bb);if(sol){const cx=-sol[0]/2,cy=-sol[1]/2,rr2=cx*cx+cy*cy-sol[2];if(rr2>0){const rr=Math.sqrt(rr2);let err=0;pts.forEach(([x,y])=>{err+=(Math.hypot(x-mx-cx,y-my-cy)-rr)**2});err=Math.sqrt(err/pts.length);
+    let ang=0;{const as=pts.map(([x,y])=>Math.atan2(y-my-cy,x-mx-cx)).sort((a,b)=>a-b);let gap=as[0]+Math.PI*2-as[as.length-1];for(let i=1;i<as.length;i++)gap=Math.max(gap,as[i]-as[i-1]);ang=Math.PI*2-gap}
+    if(err<Math.max(.004*rr,.02)&&ang>.35){info.type='cyl';info.r=rr;info.d=d;const a0=u.clone().multiplyScalar(cx+mx).add(w.clone().multiplyScalar(cy+my));info.ax=a0.add(d.clone().multiplyScalar(cen.clone().sub(a0).dot(d)))}}}}}
  return P.fc[fi]=info}
 function solve3(A,b){const m=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(m[r][c])>Math.abs(m[p][c]))p=r;if(Math.abs(m[p][c])<1e-12)return null;[m[c],m[p]]=[m[p],m[c]];
  for(let r=0;r<3;r++)if(r!=c){const f=m[r][c]/m[c][c];for(let k=c;k<4;k++)m[r][k]-=f*m[c][k]}}return[0,1,2].map(i=>m[i][3]/m[i][i])}
@@ -357,7 +372,7 @@ function pick(cx,cy){const b=r.domElement.getBoundingClientRect();ndc.set((cx-b.
  const sec=$('secAx').value;const hits=rc.intersectObjects(parts.filter(p=>p.mesh.visible).map(p=>p.mesh),false).filter(h=>!sec||clip.distanceToPoint(h.point)>=0);
  const xr=$('xray').checked;const h=hits.find(h=>xr||!parts[h.object.userData.pi].ghost)||hits[0];if(!h)return null;
  const pi=h.object.userData.pi,local=root.worldToLocal(h.point.clone()).sub(parts[pi].mesh.position);return{pi,tri:h.faceIndex,local,h}}
-function toScreen(vLocal){const v=root.localToWorld(vLocal.clone()).project(cam);const b=r.domElement;return{x:(v.x+1)/2*b.clientWidth,y:(1-v.y)/2*b.clientHeight,z:v.z}}
+function toScreen(vLocal){const v=(is2d?g2:root).localToWorld(vLocal.clone()).project(cam);const b=r.domElement;return{x:(v.x+1)/2*b.clientWidth,y:(1-v.y)/2*b.clientHeight,z:v.z}}
 function snapPoint(hit,cx,cy){const P=parts[hit.pi],idx=P.mesh.geometry.index.array,pos=P.mesh.geometry.attributes.position,b=r.domElement.getBoundingClientRect();
  let best=null,bd=ptype=='touch'?30:14;for(let k=0;k<3;k++){const v=new THREE.Vector3().fromBufferAttribute(pos,idx[3*hit.tri+k]);const s=toScreen(v);const d=Math.hypot(s.x-(cx-b.left),s.y-(cy-b.top));if(d<bd){bd=d;best=v}}
  const fi=faceOf(hit.pi,hit.tri),f=faceInfo(hit.pi,fi);
@@ -366,7 +381,7 @@ function snapPoint(hit,cx,cy){const P=parts[hit.pi],idx=P.mesh.geometry.index.ar
 let mode='',pend=[],measures=[],mid=0;const hov=new THREE.Group();scene.add(hov);
 const MRED=new THREE.Color('#E0522A');
 function setMode(m){mode=mode==m?'':m;pend=[];clearHover();document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==mode));$('floorBtn').classList.toggle('on',mode=='floor');
- if(mode&&mode!='floor'&&expF)explode(0);if(mode&&innerWidth<=760)sheet(true);const txt={pt:'点到点：点第一个点（靠近角点会吸附）',dia:'孔 / 圆柱：点一个圆柱面或孔壁',face:'面到面：点第一个面',box:'零件尺寸：点一个零件',floor:'点选一个平面作为底面'}[mode];
+ if(mode&&mode!='floor'&&expF&&!is2d)explode(0);if(mode&&innerWidth<=760)sheet(true);const txt=is2d?{pt:'两点距离：点第一个点（靠近端点、圆心会吸附）',dia:'圆 / 圆弧：点圆的线，量直径和半径'}[mode]:{pt:'点到点：点第一个点（靠近角点会吸附）',dia:'孔 / 圆柱：点一个圆柱面或孔壁',face:'面到面：点第一个面',box:'零件尺寸：点一个零件',floor:'点选一个平面作为底面'}[mode];
  $('mode').style.display=mode?'flex':'none';$('modeT').textContent=txt||'';r.domElement.style.cursor=mode?'crosshair':''}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));$('floorBtn').onclick=()=>setMode('floor');
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'&&e.target.type!='range'&&e.target.type!='checkbox')return;if(e.key=='Escape'){if(pend.length){pend=[];clearHover();setMode(mode);setMode(mode)}else if(mode)setMode(mode);else select(null)}
@@ -376,7 +391,7 @@ function line(a,b,dash){const g=new THREE.BufferGeometry().setFromPoints([a,b]);
 function dot(p,s=1){const m=new THREE.Mesh(new THREE.SphereGeometry(R/260*s,12,8),new THREE.MeshBasicMaterial({color:MRED,depthTest:false}));m.position.copy(p);m.renderOrder=11;return m}
 function faceMesh(f,col,op=.55){const pos=parts[f.pi].mesh.geometry.attributes.position,a=new Float32Array(f.tris.length*3);f.tris.forEach((k,i)=>{a[3*i]=pos.getX(k);a[3*i+1]=pos.getY(k);a[3*i+2]=pos.getZ(k)});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false}));m.renderOrder=9;return m}
-function addMeasure(kind,val,detail,objs,at){const g=new THREE.Group();objs.forEach(o=>g.add(o));mgrp.add(g);const el=document.createElement('div');el.className='ml';el.textContent=val;$('labels').append(el);
+function addMeasure(kind,val,detail,objs,at){const g=new THREE.Group();objs.forEach(o=>g.add(o));(is2d?m2:mgrp).add(g);const el=document.createElement('div');el.className='ml';el.textContent=val;$('labels').append(el);
  const m={id:++mid,kind,val,detail,g,el,at};measures.push(m);renderList();undoStack.push(()=>{m.g.removeFromParent();m.el.remove();measures=measures.filter(q=>q!=m);renderList()});refreshQuick()}
 function renderList(){const l=$('mlist');l.textContent='';l.className=measures.length?'':'note';if(!measures.length){l.textContent='还没有测量结果。';return}
  measures.forEach((m,k)=>{const d=document.createElement('div');d.className='mi';const t=document.createElement('div');const v=document.createElement('div');v.className='v';v.textContent=m.val;
@@ -388,7 +403,7 @@ function clearHover(){hov.clear();if(pendObj){pendObj.forEach(o=>o.removeFromPar
 let pendObj=null;
 const toW=v=>v.clone().applyQuaternion(root.quaternion);
 function describe(f){return f.type=='plane'?`平面 · 面积 ${(f.area/100).toFixed(1)} cm²`:f.type=='cyl'?`圆柱面 · Ø ${fmt(2*f.r)} mm`:`曲面 · 面积 ${(f.area/100).toFixed(1)} cm²`}
-function onClick(cx,cy){const hit=pick(cx,cy);
+function onClick(cx,cy){if(is2d){click2d(cx,cy);return}const hit=pick(cx,cy);
  if(!mode){select(hit?[hit.pi]:null);return}if(!hit)return;const fi=faceOf(hit.pi,hit.tri),f=faceInfo(hit.pi,fi);
  if(mode=='floor'){if(f.type!='plane'){flash('这不是平面，请点一个平整的面');return}const n=f.n.clone();if(toW(n).dot(cam.position.clone().sub(ctr.target))<0)n.negate();setMode('floor');setUp(n);setView('iso');return}
  if(mode=='box'){const b=worldBoxOf(hit.pi),s=b.getSize(new THREE.Vector3());const inv=root.quaternion.clone().invert();
@@ -412,25 +427,184 @@ function faceRel(A,B){const objs=[faceMesh(A,MRED,.3),faceMesh(B,MRED,.3)];const
   return addMeasure('孔距（轴线距离）',fmt(perp.length())+' mm',`Ø ${fmt(2*A.r)} 与 Ø ${fmt(2*B.r)}`,[...objs,line(A.ax,p2),dot(A.ax),dot(p2)],A.ax.clone().add(p2).multiplyScalar(.5))}
   return addMeasure('轴线夹角',ang.toFixed(2)+'°','两轴线不平行',[...objs,line(A.ax,B.ax,true)],A.ax.clone().add(B.ax).multiplyScalar(.5))}}
 let flashT=0;function flash(t){const m=$('modeT');m.textContent=t;m.style.color='#E0522A';clearTimeout(flashT);flashT=setTimeout(()=>{m.style.color='';if(mode)setMode(mode),setMode(mode)},1600)}
-function hover(){if(!mouse||!mode||!parts.length){$('tip').style.display='none';return}hov.clear();const hit=pick(mouse.x,mouse.y);const tip=$('tip');if(!hit){tip.style.display='none';return}
+function hover(){if(is2d){hover2d();return}if(!mouse||!mode||!parts.length){$('tip').style.display='none';return}hov.clear();const hit=pick(mouse.x,mouse.y);const tip=$('tip');if(!hit){tip.style.display='none';return}
  const fi=faceOf(hit.pi,hit.tri),f=faceInfo(hit.pi,fi),b=view.getBoundingClientRect();let text='';
  if(mode=='pt'){const s=snapPoint(hit,mouse.x,mouse.y);const d=dot(s.p,s.snap?1.4:.9);d.material.color.set(s.snap?'#E0522A':'#00A3BF');hov.add(d);text=s.snap?'吸附角点':'表面点'}
  else if(mode=='box'){text=parts[hit.pi].name}
  else{const ok=mode=='floor'?f.type=='plane':mode=='dia'?f.type=='cyl':f.type!='other';hov.add(faceMesh(f,ok?0x00A3BF:0x888888,.4));text=describe(f)}
  hov.position.copy(root.position);hov.quaternion.copy(root.quaternion);
  tip.textContent=text;tip.style.display='block';tip.style.left=(mouse.x-b.left+14)+'px';tip.style.top=(mouse.y-b.top+14)+'px'}
-let down=null,ptype='mouse';const coarse=matchMedia('(pointer:coarse)').matches;if(coarse)$('dropH').textContent='打开一个 STEP 文件';
+let down=null,ptype='mouse';const coarse=matchMedia('(pointer:coarse)').matches;if(coarse)$('dropH').textContent='打开一个 CAD 文件';
 r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];ptype=e.pointerType});
 r.domElement.addEventListener('pointermove',e=>{if(e.pointerType=='touch')return;mouse={x:e.clientX,y:e.clientY};hoverDirty=true});
 r.domElement.addEventListener('pointerleave',()=>{mouse=null;hov.clear();$('tip').style.display='none'});
-r.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<(e.pointerType=='touch'?12:5)&&parts.length)onClick(e.clientX,e.clientY);down=null});
+r.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<(e.pointerType=="touch"?12:5)&&(parts.length||is2d))onClick(e.clientX,e.clientY);down=null});
+
+// ---------- 2D drawings (DWG / DXF) ----------
+const ACI='000000ff0000ffff0000ff0000ffff0000ffff00ffffffff808080c0c0c0ff0000ff7f7fa50000a552527f00007f3f3f4c00004c2626260000261313ff3f00ff9f7fa52900a567527f1f007f4f3f4c13004c2f26260900261713ff7f00ffbf7fa55200a57c527f3f007f5f3f4c26004c3926261300261c13ffbf00ffdf7fa57c00a591527f5f007f6f3f4c39004c4226261c00262113ffff00ffff7fa5a500a5a5527f7f007f7f3f4c4c004c4c26262600262613bfff00dfff7f7ca50091a5525f7f006f7f3f394c00424c261c26002126137fff00bfff7f52a5007ca5523f7f005f7f3f264c00394c261326001c26133fff009fff7f29a50067a5521f7f004f7f3f134c002f4c2609260017261300ff007fff7f00a50052a552007f003f7f3f004c00264c2600260013261300ff3f7fff9f00a52952a567007f1f3f7f4f004c13264c2f00260913581700ff7f7fffbf00a55252a57c007f3f3f7f5f004c26264c3900261313581c00ffbf7fffdf00a57c52a591007f5f3f7f6f004c39264c4200261c13585800ffff7fffff00a5a552a5a5007f7f3f7f7f004c4c264c4c00262613585800bfff7fdfff007ca55291a5005f7f3f6f7f00394c26427e001c26135858007fff7fbfff0052a5527ca5003f7f3f5f7f00264c26397e001326131c58003fff7f9fff0029a55267a5001f7f3f4f7f00134c262f7e0009261317580000ff7f7fff0000a55252a500007f3f3f7f00004c26267e0000261313583f00ff9f7fff2900a56752a51f007f4f3f7f13004c2f267e0900261713587f00ffbf7fff5200a57c52a53f007f5f3f7f26004c39267e1300261c1358bf00ffdf7fff7c00a59152a55f007f6f3f7f39004c42264c1c0026581358ff00ffff7fffa500a5a552a57f007f7f3f7f4c004c4c264c260026581358ff00bfff7fdfa5007ca552917f005f7f3f6f4c00394c264226001c581358ff007fff7fbfa50052a5527c7f003f7f3f5f4c00264c263926001358131cff003fff7f9fa50029a552677f001f7f3f4f4c00134c262f260009581317000000656565666666999999ccccccffffff';const aci=i=>parseInt(ACI.substr((Math.abs(i|0)%256)*6,6)||'ffffff',16);
+const UNITS={1:'in',2:'ft',4:'mm',5:'cm',6:'m'};
+let is2d=false,d2=null,cadP=null;const g2=new THREE.Group();g2.visible=false;scene.add(g2);const m2=new THREE.Group();m2.renderOrder=5;
+const CAD_WASM=7854188;
+function loadCad(){if(cadP)return cadP;engStatus('正在下载图纸解析引擎…');
+ cadP=(async()=>{const[wasm,mod]=await Promise.all([fetchBytes(OCCT+'libredwg-web.wasm',CAD_WASM,'下载图纸解析引擎'),import(OCCT+'cad2d.js')]);
+  try{if(window.caches&&(location.protocol=='https:'||location.hostname=='localhost')){const c=await caches.open(ENGINE_CACHE);await c.put(new URL(OCCT+'libredwg-web.wasm',location.href).href,new Response(wasm.slice(0),{headers:{'Content-Type':'application/wasm'}}))}}catch(e){}
+  const inst=await mod.createModule({wasmBinary:wasm});engStatus(engine?'解析引擎已就绪':engineMsg);return{lib:mod.LibreDwg.createByWasmInstance(inst),T:mod.Dwg_File_Type}})();
+ cadP.catch(()=>{cadP=null});return cadP}
+const U8D=new TextDecoder('utf-8',{fatal:true});let GBK=null;try{GBK=new TextDecoder('gbk')}catch(e){}
+let useGbk=false;
+const CP1252='€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';const W2B=new Map([...CP1252].map((c,i)=>[c,0x80+i]));
+function fx(s){if(typeof s!='string'||!/[\x80-\uffff]/.test(s))return s;const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);if(c<256)b[i]=c;else{const v=W2B.get(s[i]);if(v==null)return s;b[i]=v}}try{return U8D.decode(b)}catch(e){return useGbk&&GBK?GBK.decode(b):s}}
+function sym(s){return String(s||'').replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±').replace(/%%%/g,'%').replace(/%%[uUoOkK]/g,'')}
+function mclean(s){return sym(fx(String(s||'')).replace(/\\P/g,'\n').replace(/\\[ACcFfHhQqTtWw][^;]*;/g,'').replace(/\\[LlOoKk]/g,'').replace(/\\S([^;^#\/]*)[\^#\/]([^;]*);/g,'$1/$2').replace(/\\~/g,' ').replace(/\\U\+([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\\\/g,'\u0001').replace(/[{}]/g,'').replace(/\u0001/g,'\\'))}
+const mul=(M,N)=>[M[0]*N[0]+M[2]*N[1],M[1]*N[0]+M[3]*N[1],M[0]*N[2]+M[2]*N[3],M[1]*N[2]+M[3]*N[3],M[0]*N[4]+M[2]*N[5]+M[4],M[1]*N[4]+M[3]*N[5]+M[5]];
+const Tm=(x,y)=>[1,0,0,1,x||0,y||0],Rm=a=>[Math.cos(a),Math.sin(a),-Math.sin(a),Math.cos(a),0,0],Sm=(x,y)=>[x,0,0,y,0,0];
+const ap=(M,x,y)=>[M[0]*x+M[2]*y+M[4],M[1]*x+M[3]*y+M[5]];
+function arcLocal(cx,cy,r,a0,a1,out){let sw=a1-a0;const n=Math.max(4,Math.ceil(Math.abs(sw)/(Math.PI*2)*72));for(let i=0;i<=n;i++){const a=a0+sw*i/n;out.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return out}
+function bulgePts(vs,closed){const out=[];const n=vs.length;for(let i=0;i<n;i++){const v=vs[i];out.push([v.x,v.y]);const j=i+1<n?i+1:(closed?0:-1);if(j<0)break;const b=v.bulge||0;if(Math.abs(b)>1e-9){const w=vs[j];const th=4*Math.atan(b),dx=w.x-v.x,dy=w.y-v.y,ch=Math.hypot(dx,dy);if(ch>0){const r=ch/(2*Math.sin(th/2)),mx=(v.x+w.x)/2,my=(v.y+w.y)/2,h=r*Math.cos(th/2);const cx=mx-h*dy/ch,cy=my+h*dx/ch;const a0=Math.atan2(v.y-cy,v.x-cx);const pts=arcLocal(cx,cy,Math.abs(r),a0,a0+th,[]);pts.shift();pts.pop();pts.forEach(p=>out.push(p))}}}if(closed&&n>1)out.push([vs[0].x,vs[0].y]);return out}
+function deBoor(cp,kn,deg,n){const pts=[];const m=cp.length;if(kn.length<m+deg+1){return cp.map(p=>[p.x,p.y])}const t0=kn[deg],t1=kn[m];for(let s=0;s<=n;s++){const t=Math.min(t0+(t1-t0)*s/n,t1-1e-12);let k=deg;while(k<m-1&&t>=kn[k+1])k++;const d=[];for(let j=0;j<=deg;j++){const p=cp[k-deg+j];d.push([p.x,p.y])}for(let r=1;r<=deg;r++)for(let j=deg;j>=r;j--){const i=k-deg+j,den=kn[i+deg+1-r]-kn[i];const a=den?(t-kn[i])/den:0;d[j]=[(1-a)*d[j-1][0]+a*d[j][0],(1-a)*d[j-1][1]+a*d[j][1]]}pts.push(d[deg])}return pts}
+function catmull(fp,n){if(fp.length<3)return fp.map(p=>[p.x,p.y]);const c=new THREE.CatmullRomCurve3(fp.map(p=>new THREE.Vector3(p.x,p.y,0)),false,'centripetal');return c.getPoints(Math.max(n,fp.length*8)).map(v=>[v.x,v.y])}
+function polyArea(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]+p[i][0])*(p[j][1]-p[i][1]);return a/2}
+function cadBuild(db){
+ const hdr=db.header||{};useGbk=/936|GB|CHINESE/i.test(String(hdr.DWGCODEPAGE||''));
+ const layers=new Map();
+ const L=n=>{let l=layers.get(n);if(!l){l={name:n,color:0xffffff,on:true,seg:[],col:[],tri:[],tcol:[],texts:[],n:0};layers.set(n,l)}return l};
+ (db.tables&&db.tables.LAYER&&db.tables.LAYER.entries||[]).forEach(e=>{const l=L(fx(e.name||'0'));const ci=e.colorIndex|0;l.color=aci(ci||7);l.on=!(e.off||e.frozen||ci<0)});
+ const blocks=new Map(),byH=new Map();const BR=db.tables&&db.tables.BLOCK_RECORD&&db.tables.BLOCK_RECORD.entries||[];
+ BR.forEach(b=>{const o={base:b.basePoint||{x:0,y:0},ents:b.entities||[],name:fx(b.name||'')};blocks.set(o.name,o);byH.set(String(b.handle),o)});
+ const ms=BR.find(b=>/^\*model_space$/i.test(b.name||''));
+ let ents=db.entities||[];if(ms){const f=ents.filter(e=>e.ownerBlockRecordSoftId==null||String(e.ownerBlockRecordSoftId)==String(ms.handle));if(f.length)ents=f}
+ const SN=[],CI=[],ST={};let cnt=0;
+ const seg=(l,c,a,b)=>{l.seg.push(a[0],a[1],b[0],b[1]);l.col.push(c)};
+ const pl=(l,c,M,pts,snapV)=>{let p=null;for(const q of pts){const w=ap(M,q[0],q[1]);if(p)seg(l,c,p,w);p=w}if(snapV)pts.forEach(q=>{const w=ap(M,q[0],q[1]);SN.push(w[0],w[1],1)})};
+ const colOf=(e,l,inh)=>{const ci=e.colorIndex;if(ci==null||ci==256)return l.color;if(ci==0)return inh==null?l.color:inh;return aci(ci)};
+ const sc=M=>Math.sqrt(Math.abs(M[0]*M[3]-M[1]*M[2]))||1;
+ function hatchPolys(e,M){const out=[];for(const bp of e.boundaryPaths||[]){let p=[];
+   if(bp.vertices&&bp.vertices.length){p=bulgePts(bp.vertices,true)}
+   else for(const ed of bp.edges||[]){const t=ed.type;
+    if(t==1&&ed.start&&ed.end){p.push([ed.start.x,ed.start.y],[ed.end.x,ed.end.y])}
+    else if(t==2&&ed.center){let s=ed.startAngle||0,en=ed.endAngle||0;if(ed.isCCW===0||ed.isCCW===false){s=-s;en=-en;if(en>s)en-=Math.PI*2}else if(en<s)en+=Math.PI*2;arcLocal(ed.center.x,ed.center.y,ed.radius||0,s,en,p)}
+    else if(t==3&&ed.center){const mj=ed.end||ed.majorAxisEndPoint||{x:1,y:0},ra=ed.lengthOfMinorAxis||ed.axisRatio||1,R0=Math.hypot(mj.x,mj.y),an=Math.atan2(mj.y,mj.x);let s=ed.startAngle||0,en=ed.endAngle||Math.PI*2;if(en<s)en+=Math.PI*2;const n=48;for(let i=0;i<=n;i++){const a=s+(en-s)*i/n,x=R0*Math.cos(a),y=R0*ra*Math.sin(a);p.push([ed.center.x+x*Math.cos(an)-y*Math.sin(an),ed.center.y+x*Math.sin(an)+y*Math.cos(an)])}}
+    else if(t==4){const cp=ed.controlPoints||[];if(cp.length)deBoor(cp,ed.knots||[],ed.degree||3,32).forEach(q=>p.push(q));else (ed.fitDatum||ed.fitPoints||[]).forEach(q=>p.push([q.x,q.y]))}}
+   if(p.length>2)out.push(p.map(q=>ap(M,q[0],q[1])))}return out}
+ function hatchLines(l,c,polys,ang){let x0=1e300,y0=1e300,x1=-1e300,y1=-1e300;const ca=Math.cos(-ang),sa=Math.sin(-ang);const rp=polys.map(p=>p.map(q=>{const x=q[0]*ca-q[1]*sa,y=q[0]*sa+q[1]*ca;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);return[x,y]}));
+  const sp=Math.max((y1-y0)/40,Math.hypot(x1-x0,y1-y0)/90)||1;const cb=Math.cos(ang),sb=Math.sin(ang);
+  for(let y=y0+sp/2;y<y1;y+=sp){const xs=[];for(const p of rp)for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[j],b=p[i];if((a[1]>y)!=(b[1]>y))xs.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}xs.sort((a,b)=>a-b);
+   for(let i=0;i+1<xs.length;i+=2){const A=[xs[i]*cb-y*sb,xs[i]*sb+y*cb],B=[xs[i+1]*cb-y*sb,xs[i+1]*sb+y*cb];seg(l,c,A,B)}}}
+ function fill(l,c,polys){if(!polys.length)return;polys.sort((a,b)=>Math.abs(polyArea(b))-Math.abs(polyArea(a)));const outer=polys[0].map(q=>new THREE.Vector2(q[0],q[1])),holes=polys.slice(1).map(p=>p.map(q=>new THREE.Vector2(q[0],q[1])));
+  try{const tris=THREE.ShapeUtils.triangulateShape(outer,holes);const all=outer.concat(...holes);for(const t of tris){for(const k of t){l.tri.push(all[k].x,all[k].y)}l.tcol.push(c)}}catch(e){}}
+ function text(l,c,M,s,x,y,h,rot,xs,ax,ay,mt){if(!s||!h)return;const w=ap(M,x,y);l.texts.push({s,x:w[0],y:w[1],h:h*sc(M),rot:(rot||0)+Math.atan2(M[1],M[0]),xs:xs||1,ax,ay,mt,c})}
+ function walk(e,M,linh,cinh,depth){if(!e||e.isVisible===false)return;cnt++;ST[e.type]=(ST[e.type]||0)+1;
+  let lname=fx(e.layer==null?'0':e.layer);if(lname=='0'&&linh)lname=linh;const l=L(lname);if(depth==0)l.n++;const c=colOf(e,l,cinh);
+  const ez=e.extrusionDirection;if(ez&&ez.z<-.5)M=mul(M,Sm(-1,1));
+  switch(e.type){
+   case'LINE':{const a=ap(M,e.startPoint.x,e.startPoint.y),b=ap(M,e.endPoint.x,e.endPoint.y);seg(l,c,a,b);SN.push(a[0],a[1],1,b[0],b[1],1,(a[0]+b[0])/2,(a[1]+b[1])/2,2);break}
+   case'LWPOLYLINE':case'POLYLINE2D':case'POLYLINE3D':case'POLYLINE':{const vs=(e.vertices||[]).filter(v=>!(v.flag&16));if(vs.length<2)break;const closed=!!(e.flag&1);pl(l,c,M,bulgePts(vs,closed),false);vs.forEach(v=>{const w=ap(M,v.x,v.y);SN.push(w[0],w[1],1)});for(let i=0;i+1<vs.length;i++){if(Math.abs(vs[i].bulge||0)>1e-9)continue;const w=ap(M,(vs[i].x+vs[i+1].x)/2,(vs[i].y+vs[i+1].y)/2);SN.push(w[0],w[1],2)}break}
+   case'CIRCLE':case'ARC':{const ce=e.center,r=e.radius||0;let a0=0,a1=Math.PI*2;if(e.type=='ARC'){a0=e.startAngle||0;a1=e.endAngle||0;if(a1<=a0)a1+=Math.PI*2}pl(l,c,M,arcLocal(ce.x,ce.y,r,a0,a1,[]),false);const w=ap(M,ce.x,ce.y);SN.push(w[0],w[1],3);const k=sc(M);CI.push(w[0],w[1],r*k);
+    if(e.type=='ARC'){[a0,a1].forEach(a=>{const q=ap(M,ce.x+r*Math.cos(a),ce.y+r*Math.sin(a));SN.push(q[0],q[1],1)})}else for(let i=0;i<4;i++){const q=ap(M,ce.x+r*Math.cos(i*Math.PI/2),ce.y+r*Math.sin(i*Math.PI/2));SN.push(q[0],q[1],4)}break}
+   case'ELLIPSE':{const ce=e.center,mj=e.majorAxisEndPoint,ra=e.axisRatio||1,R0=Math.hypot(mj.x,mj.y),an=Math.atan2(mj.y,mj.x);let s=e.startAngle||0,en=e.endAngle==null?Math.PI*2:e.endAngle;if(en<=s)en+=Math.PI*2;const p=[];const n=Math.max(12,Math.ceil((en-s)/(Math.PI*2)*96));for(let i=0;i<=n;i++){const a=s+(en-s)*i/n,x=R0*Math.cos(a),y=R0*ra*Math.sin(a);p.push([ce.x+x*Math.cos(an)-y*Math.sin(an),ce.y+x*Math.sin(an)+y*Math.cos(an)])}pl(l,c,M,p,false);const w=ap(M,ce.x,ce.y);SN.push(w[0],w[1],3);break}
+   case'SPLINE':{const cp=e.controlPoints||[],fp=e.fitPoints||[];const p=cp.length>1?deBoor(cp,e.knots||[],e.degree||3,Math.max(32,cp.length*10)):catmull(fp,48);if(p.length>1){pl(l,c,M,p,false);[p[0],p[p.length-1]].forEach(q=>{const w=ap(M,q[0],q[1]);SN.push(w[0],w[1],1)})}break}
+   case'TEXT':case'ATTRIB':{const t=e.type=='ATTRIB'?(e.text||{}):e;if(e.type=='ATTRIB'&&(e.flags&1))break;const s=sym(fx(t.text));const ha=t.halign|0,va=t.valign|0;const useEnd=(ha||va)&&t.endPoint&&(t.endPoint.x||t.endPoint.y);const P=useEnd?t.endPoint:t.startPoint;if(!P)break;
+    text(l,c,M,s,P.x,P.y,t.textHeight,t.rotation,t.xScale,ha==1||ha==4?.5:ha==2?1:0,ha==4?'mid':['base','bottom','mid','top'][va]||'base',false);break}
+   case'MTEXT':{const P=e.insertionPoint;if(!P)break;const a=(e.attachmentPoint||1)-1;const d=e.direction;const rot=d&&(d.x||d.y)?Math.atan2(d.y,d.x):(e.rotation||0);text(l,c,M,mclean(e.text),P.x,P.y,e.textHeight,rot,1,[0,.5,1][a%3],['top','mid','bottom'][(a/3)|0]||'top',true);break}
+   case'INSERT':{const b=blocks.get(fx(e.name||''));if(b&&depth<14){const ip=e.insertionPoint||{x:0,y:0},sx=e.xScale||1,sy=e.yScale||1,rot=e.rotation||0,nc=Math.max(1,e.columnCount|0),nr=Math.max(1,e.rowCount|0);
+     for(let i=0;i<Math.min(nc,200);i++)for(let j=0;j<Math.min(nr,200);j++){const off=ap(Rm(rot),i*(e.columnSpacing||0),j*(e.rowSpacing||0));const BM=mul(M,mul(Tm(ip.x+off[0],ip.y+off[1]),mul(Rm(rot),mul(Sm(sx,sy),Tm(-(b.base.x||0),-(b.base.y||0))))));for(const be of b.ents){if(be.type!='ATTDEF')walk(be,BM,lname,c,depth+1)}}
+     const w=ap(M,ip.x,ip.y);SN.push(w[0],w[1],5)}(e.attribs||[]).forEach(a=>walk(a,M,lname,c,depth+1));break}
+   case'DIMENSION':{const b=blocks.get(fx(e.name||''));if(b&&depth<14){const ip=e.insertionPoint||{x:0,y:0};const BM=mul(M,Tm(ip.x,ip.y));for(const be of b.ents)walk(be,BM,lname,c,depth+1)}break}
+   case'ACAD_TABLE':{const b=byH.get(String(e.blockRecordHandle));if(b&&depth<14)for(const be of b.ents)walk(be,M,lname,c,depth+1);break}
+   case'HATCH':{const ps=hatchPolys(e,M);if(e.solidFill)fill(l,c,ps);else hatchLines(l,c,ps,Math.PI/4+(e.patternAngle||0));break}
+   case'SOLID':case'TRACE':{const q=[e.corner1,e.corner2,e.corner3,e.corner4||e.corner3].map(p=>ap(M,p.x,p.y));fill(l,c,[[q[0],q[1],q[3],q[2]]]);break}
+   case'3DFACE':{const q=[e.corner1,e.corner2,e.corner3,e.corner4||e.corner3].map(p=>[p.x,p.y]);q.push(q[0]);pl(l,c,M,q,true);break}
+   case'LEADER':{const vs=e.vertices||[];if(vs.length>1)pl(l,c,M,vs.map(v=>[v.x,v.y]),true);break}
+   case'MLINE':{const vs=e.vertices||[];const nl=e.numberOfLines||0;for(let k=0;k<nl;k++){const p=vs.map(v=>{const o=(v.lines&&v.lines[k]&&v.lines[k].segmentParams&&v.lines[k].segmentParams[0])||0,md=v.miterDirection||{x:0,y:0};return[v.vertex.x+md.x*o,v.vertex.y+md.y*o]});if(e.flags&2&&p.length)p.push(p[0]);if(p.length>1)pl(l,c,M,p,false)}break}
+   default:break}}
+ for(const e of ents)walk(e,MI2,null,null,0);
+ return{layers:[...layers.values()],SN,CI,ST,cnt,unit:UNITS[hdr.INSUNITS]||''}}
+const MI2=[1,0,0,1,0,0];
+function robustBox(xs){if(!xs.length)return[0,0];const a=Float64Array.from(xs).sort();const lo=a[Math.floor(a.length*.003)],hi=a[Math.ceil(a.length*.997)-1];const f0=a[0],f1=a[a.length-1];return(f1-f0)>4*Math.max(hi-lo,1e-9)?[lo,hi]:[f0,f1]}
+const tcache=new Map();
+function textTex(s,color){const k=s+'\u0000'+color;let t=tcache.get(k);if(t)return t;const lines=s.split('\n');const cv=document.createElement('canvas'),cx=cv.getContext('2d');const font=F=>F+'px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';let F=64;cx.font=font(F);let tw=Math.max(1,...lines.map(x=>cx.measureText(x).width));
+ if(tw+16>4000){F=Math.max(8,Math.floor(F*3984/tw));cx.font=font(F);tw=Math.max(1,...lines.map(x=>cx.measureText(x).width))}const lh=F*1.35,pad=F/8;
+ cv.width=Math.ceil(tw+pad*2);cv.height=Math.ceil(lines.length*lh+pad*2);cx.font=font(F);cx.fillStyle='#'+color.toString(16).padStart(6,'0');cx.textBaseline='alphabetic';lines.forEach((x,i)=>cx.fillText(x,pad,pad+F*.8+i*lh));
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;t={tex,w:cv.width,h:cv.height,F,lh,pad,n:lines.length,tw,mat:new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false})};tcache.set(k,t);return t}
+function textMesh(T,C){const t=textTex(T.s,T.c);const k=T.h/(.72*t.F);const b0=t.pad+t.F*.8,last=b0+(t.n-1)*t.lh;const ax=t.pad+t.tw*T.ax;let ay;
+ if(T.mt)ay=T.ay=='top'?b0-t.F*.72:T.ay=='mid'?(b0-t.F*.72+last+t.F*.2)/2:last+t.F*.2;else ay=T.ay=='top'?b0-t.F*.72:T.ay=='mid'?b0-t.F*.36:T.ay=='bottom'?b0+t.F*.2:b0;
+ const g=new THREE.PlaneGeometry(t.w*k*T.xs,t.h*k);g.translate((t.w/2-ax)*k*T.xs,(ay-t.h/2)*k,0);const m=new THREE.Mesh(g,t.mat);m.position.set(T.x-C[0],T.y-C[1],0);m.rotation.z=T.rot;m.renderOrder=2;return m}
+function clear2d(){[...g2.children].forEach(o=>{if(o===m2)return;g2.remove(o);o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material&&!x.material.map)x.material.dispose()})});tcache.forEach(t=>{t.tex.dispose();t.mat.dispose()});tcache.clear();d2=null}
+function clear3d(){clearMeasures();select(null);mgrp.clear();parts.forEach(p=>{p.mesh.geometry.dispose();p.edge.geometry.dispose();root.remove(p.mesh)});parts=[];tree=null}
+function enter2D(){is2d=true;document.querySelector('#tabs [data-t=tree]').textContent='图层';document.body.classList.add('m2d');root.visible=false;g2.visible=true;if(grid)grid.visible=false;scene.background=new THREE.Color(0x1b1e24);
+ ctr.enableRotate=false;ctr.screenSpacePanning=true;ctr.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};ctr.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};
+ if($('secAx').value){$('secAx').value='';applySection()}}
+function leave2D(){if(!is2d)return;is2d=false;document.querySelector('#tabs [data-t=tree]').textContent='结构';document.body.classList.remove('m2d');clear2d();root.visible=true;g2.visible=false;scene.background=null;
+ ctr.enableRotate=true;ctr.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};ctr.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}}
+function build2d(db,name){if(mode)setMode(mode);clear3d();clear2d();undoStack.length=0;enter2D();g2.add(m2);
+ const D=cadBuild(db);const xs=[],ys=[];D.layers.forEach(l=>{for(let i=0;i<l.seg.length;i+=2){xs.push(l.seg[i]);ys.push(l.seg[i+1])}for(let i=0;i<l.tri.length;i+=2){xs.push(l.tri[i]);ys.push(l.tri[i+1])}l.texts.forEach(t=>{xs.push(t.x);ys.push(t.y)})});
+ if(!xs.length){failOpen('这个图纸里没有找到可以显示的图形（模型空间是空的）。');return false}
+ const[x0,x1]=robustBox(xs),[y0,y1]=robustBox(ys);const C=[(x0+x1)/2,(y0+y1)/2];R=Math.max(Math.hypot(x1-x0,y1-y0)/2,1e-6);
+ const objs=[];let nt=0;
+ D.layers.forEach(l=>{const g=new THREE.Group();g.visible=l.on;g.userData.layer=l;
+  if(l.seg.length){const n=l.seg.length/2,P=new Float32Array(n*3),Cc=new Float32Array(n*3);const col=new THREE.Color();for(let i=0;i<n;i++){P[3*i]=l.seg[2*i]-C[0];P[3*i+1]=l.seg[2*i+1]-C[1];col.setHex(l.col[i>>1]);Cc[3*i]=col.r;Cc[3*i+1]=col.g;Cc[3*i+2]=col.b}
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('color',new THREE.BufferAttribute(Cc,3));const ls=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({vertexColors:true,depthTest:false}));ls.renderOrder=1;g.add(ls)}
+  if(l.tri.length){const n=l.tri.length/2,P=new Float32Array(n*3),Cc=new Float32Array(n*3);const col=new THREE.Color();for(let i=0;i<n;i++){P[3*i]=l.tri[2*i]-C[0];P[3*i+1]=l.tri[2*i+1]-C[1];col.setHex(l.tcol[(i/3)|0]);Cc[3*i]=col.r;Cc[3*i+1]=col.g;Cc[3*i+2]=col.b}
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('color',new THREE.BufferAttribute(Cc,3));const ms=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.8}));ms.renderOrder=0;g.add(ms)}
+  if(l.texts.length){const tg=new THREE.Group();tg.userData.text=1;for(const T of l.texts){if(nt++>6000)break;tg.add(textMesh(T,C))}g.add(tg)}
+  if(g.children.length){g2.add(g);objs.push(g)}});
+ // snapping grid
+ const SN=D.SN,cell=Math.max(R/150,1e-9),grid2=new Map();for(let i=0;i<SN.length;i+=3){SN[i]-=C[0];SN[i+1]-=C[1];const key=Math.floor(SN[i]/cell)*2097152+Math.floor(SN[i+1]/cell);let a=grid2.get(key);if(!a)grid2.set(key,a=[]);a.push(i)}
+ const CI=D.CI;for(let i=0;i<CI.length;i+=3){CI[i]-=C[0];CI[i+1]-=C[1]}
+ window.__d2c=C;d2={objs,SN,grid:grid2,cell,CI,unit:D.unit,name,layers:D.layers,stats:D.ST};
+ buildLayers();camMoved=false;fit2d();$('fname').textContent=name+' · '+objs.length+' 个图层';refreshQuick();return true}
+function fit2d(){const d=R/Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*1.05/Math.min(1,Math.max(cam.aspect,.45));cam.near=R*1e-5;cam.far=d*50;cam.updateProjectionMatrix();cam.up.set(0,1,0);cam.position.set(0,0,d);ctr.target.set(0,0,0);ctr.minDistance=R*1e-4;ctr.maxDistance=d*20;ctr.update()}
+function buildLayers(){rows.length=0;const box=$('tree');box.textContent='';box.className='';
+ d2.objs.forEach(g=>{const l=g.userData.layer;const el=document.createElement('div');el.className='tn';el.style.setProperty('--d',0);const h=document.createElement('div');h.className='th';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=g.visible;cb.setAttribute('aria-label','显示图层 '+l.name);const s=document.createElement('span');s.className='sw';s.style.background='#'+l.color.toString(16).padStart(6,'0');
+  const t=document.createElement('span');t.className='t';t.textContent=l.name;const c=document.createElement('span');c.className='c';c.textContent=l.n?l.n+' 个':'';h.append(cb,s,t,c);el.append(h);box.append(el);
+  cb.onclick=e=>{e.stopPropagation();const want=cb.checked;snapLayers();g.visible=want;refreshQuick()};h.onclick=e=>{if(e.target!==cb){cb.click()}};l.cb=cb})}
+function snapLayers(){const v=d2.objs.map(g=>g.visible);undoStack.push(()=>{if(!d2)return;d2.objs.forEach((g,i)=>{g.visible=v[i];g.userData.layer.cb.checked=v[i]})});refreshQuick()}
+function screenToPlane(cx,cy){const b=r.domElement.getBoundingClientRect();ndc.set((cx-b.left)/b.width*2-1,-(cy-b.top)/b.height*2+1);rc.setFromCamera(ndc,cam);const p=new THREE.Vector3();return rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),p)?p:null}
+function wpp(){return 2*cam.position.distanceTo(ctr.target)*Math.tan(THREE.MathUtils.degToRad(cam.fov/2))/r.domElement.clientHeight}
+const SNAPN={1:'端点',2:'中点',3:'圆心',4:'象限点',5:'插入点'};
+function snap2d(p,px){if(!d2)return null;const rad=px*wpp(),c=d2.cell,SN=d2.SN;let best=null,bd=rad*rad;const i0=Math.floor((p.x-rad)/c),i1=Math.floor((p.x+rad)/c),j0=Math.floor((p.y-rad)/c),j1=Math.floor((p.y+rad)/c);
+ if((i1-i0)*(j1-j0)>40000)return null;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const a=d2.grid.get(i*2097152+j);if(!a)continue;for(const k of a){const dx=SN[k]-p.x,dy=SN[k+1]-p.y,d=dx*dx+dy*dy*1;const pri=SN[k+2]==2?d*1.5:d;if(pri<bd){bd=pri;best=k}}}
+ return best==null?null:{p:new THREE.Vector3(SN[best],SN[best+1],0),t:SNAPN[SN[best+2]]}}
+function circle2d(p,px){if(!d2)return null;const tol=px*wpp(),CI=d2.CI;let best=null,bd=tol;for(let i=0;i<CI.length;i+=3){const d=Math.abs(Math.hypot(p.x-CI[i],p.y-CI[i+1])-CI[i+2]);if(d<bd){bd=d;best=i}}return best==null?null:{c:new THREE.Vector3(CI[best],CI[best+1],0),r:CI[best+2]}}
+const u2=()=>d2&&d2.unit?' '+d2.unit:'';
+function click2d(cx,cy){const p=screenToPlane(cx,cy);if(!p||!mode)return;const px=ptype=='touch'?30:14;
+ if(mode=='pt'){const s=snap2d(p,px);const q=s?s.p:p.setZ(0);pend.push(q);if(pend.length==1){pendObj=[dot(q,1.2)];pendObj.forEach(o=>m2.add(o));$('modeT').textContent='两点距离：点第二个点';return}
+  const[a,b]=pend;pend=[];pendObj.forEach(o=>o.removeFromParent());pendObj=null;const dx=b.x-a.x,dy=b.y-a.y;
+  addMeasure('两点距离',fmt(Math.hypot(dx,dy))+u2(),`ΔX ${fmt(dx)} · ΔY ${fmt(dy)} · 角度 ${(Math.atan2(dy,dx)*180/Math.PI).toFixed(1)}°`,[line(a,b),dot(a),dot(b)],a.clone().add(b).multiplyScalar(.5));$('modeT').textContent='两点距离：点第一个点（靠近端点、圆心会吸附）';return}
+ if(mode=='dia'){const c=circle2d(p,px*1.4);if(!c){flash('这里没有圆或圆弧，请点在圆的线上');return}const dir=p.clone().sub(c.c).setZ(0);if(dir.lengthSq()<1e-18)dir.set(1,0,0);dir.setLength(c.r);
+  addMeasure('直径','Ø '+fmt(2*c.r)+u2(),'半径 '+fmt(c.r),[line(c.c.clone().sub(dir),c.c.clone().add(dir)),dot(c.c),dot(c.c.clone().add(dir))],c.c.clone().add(dir.clone().multiplyScalar(.5)))}}
+function hover2d(){const tip=$('tip');hov.clear();hov.position.set(0,0,0);hov.quaternion.identity();if(!mouse||!mode){tip.style.display='none';return}const p=screenToPlane(mouse.x,mouse.y);if(!p){tip.style.display='none';return}let text='';
+ if(mode=='pt'){const s=snap2d(p,14);const d=dot(s?s.p:p.setZ(0),s?1.4:.9);d.material.color.set(s?'#E0522A':'#00A3BF');hov.add(d);text=s?s.t:'任意点'}
+ else if(mode=='dia'){const c=circle2d(p,20);if(c){const g=new THREE.BufferGeometry().setFromPoints(arcLocal(c.c.x,c.c.y,c.r,0,Math.PI*2,[]).map(q=>new THREE.Vector3(q[0],q[1],0)));const ln=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x00A3BF,depthTest:false}));ln.renderOrder=9;hov.add(ln);text='Ø '+fmt(2*c.r)+u2()}else text='点在圆或圆弧的线上'}
+ const b=view.getBoundingClientRect();tip.textContent=text;tip.style.display=text?'block':'none';tip.style.left=(mouse.x-b.left+14)+'px';tip.style.top=(mouse.y-b.top+14)+'px'}
+async function open2d(buf,name,ext){stage(cadP?'解析图纸':'正在下载图纸解析引擎…');let C;
+ try{C=await loadCad()}catch(e){$('eng').textContent='';failOpen('图纸解析引擎下载失败：'+e.message+'。文件还没打开，换个网络后点下面的“重试”。');$('retry').hidden=false;return}
+ pendingOpen=null;$('retry').hidden=true;stage('解析图纸');await new Promise(r=>setTimeout(r,40));
+ let db;try{const d=C.lib.dwg_read_data(new Uint8Array(buf),ext=='dxf'?C.T.DXF:C.T.DWG);if(!d)throw new Error('文件读取失败');db=C.lib.convert(d);try{C.lib.dwg_free(d)}catch(_){}}catch(e){failOpen('图纸打开失败：'+(e.message||e)+'。如果是很新的 AutoCAD 版本，可以在 CAD 里另存为 2018 或更早的 DWG / DXF 再试。');return}
+ stage('生成图形');await new Promise(r=>setTimeout(r,20));try{if(build2d(db,name)!==false)busy(false)}catch(e){console.error(e);failOpen('图纸显示失败：'+e.message)}}
+// ---------- mesh files (STL / OBJ) ----------
+function segmentMesh(name,geo){let g=new THREE.BufferGeometry();g.setAttribute('position',geo.getAttribute('position'));if(geo.index)g.setIndex(geo.index);g=THREE.mergeVertices(g,1e-4);
+ const P=g.attributes.position.array,I=g.index.array,nT=I.length/3,nV=P.length/3;const N=new Float32Array(nT*3),A=new Float32Array(nT);
+ for(let t=0;t<nT;t++){const a=I[3*t]*3,b=I[3*t+1]*3,c=I[3*t+2]*3;const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;A[t]=l/2;N[3*t]=nx/l;N[3*t+1]=ny/l;N[3*t+2]=nz/l}
+ const em=new Map(),adj=new Int32Array(nT*3).fill(-1);for(let t=0;t<nT;t++)for(let k=0;k<3;k++){const a=I[3*t+k],b=I[3*t+(k+1)%3];const key=a<b?a*nV+b:b*nV+a;const o=em.get(key);if(o===undefined)em.set(key,t*3+k);else if(o>=0){adj[t*3+k]=(o/3)|0;adj[o]=t;em.set(key,-1)}}
+ const reg=new Int32Array(nT).fill(-1),COS=Math.cos(THREE.MathUtils.degToRad(18));let nr=0;const st=[];
+ for(let s=0;s<nT;s++){if(reg[s]>=0)continue;reg[s]=nr;st.push(s);while(st.length){const t=st.pop();for(let k=0;k<3;k++){const u=adj[t*3+k];if(u<0||reg[u]>=0)continue;if(N[3*t]*N[3*u]+N[3*t+1]*N[3*u+1]+N[3*t+2]*N[3*u+2]>COS){reg[u]=nr;st.push(u)}}}nr++}
+ const byR=Array.from({length:nr},()=>[]);for(let t=0;t<nT;t++)byR[reg[t]].push(t);
+ const pos=[],nm=[],idx=[],faces=[];for(const ts of byR){const map=new Map(),f0=idx.length/3;for(const t of ts){for(let k=0;k<3;k++){const v=I[3*t+k];let j=map.get(v);if(j===undefined){j=pos.length/3;map.set(v,j);pos.push(P[3*v],P[3*v+1],P[3*v+2]);nm.push(0,0,0)}nm[3*j]+=N[3*t]*A[t];nm[3*j+1]+=N[3*t+1]*A[t];nm[3*j+2]+=N[3*t+2]*A[t];idx.push(j)}}faces.push([f0,idx.length/3-1])}
+ for(let j=0;j<nm.length;j+=3){const l=Math.hypot(nm[j],nm[j+1],nm[j+2])||1;nm[j]/=l;nm[j+1]/=l;nm[j+2]/=l}
+ return{name,color:null,pos:new Float32Array(pos),nm:new Float32Array(nm),idx:new Uint32Array(idx),faces}}
+function meshFile(buf,ext,name){const base=name.replace(/\.[^.]+$/,'');let geos=[];
+ if(ext=='stl'){geos=[[base,new THREE.STLLoader().parse(buf)]]}else{const grp=new THREE.OBJLoader().parse(new TextDecoder().decode(buf));grp.traverse(o=>{if(o.isMesh&&o.geometry.getAttribute('position'))geos.push([o.name||base,o.geometry])})}
+ if(!geos.length)throw new Error('文件里没有找到三维网格');const meshes=geos.map(([n,g])=>segmentMesh(n,g));return{root:{name:base,meshes:meshes.map((_,i)=>i),children:[]},meshes}}
+
 // ---------- loop ----------
 function loop(){ctr.update();if(hoverDirty){hoverDirty=false;hover()}
  measures.forEach(m=>{const s=toScreen(m.at);m.el.style.display=s.z>1?'none':'';m.el.style.left=s.x+'px';m.el.style.top=s.y+'px'});
  r.render(scene,cam);requestAnimationFrame(loop)}
 window.openFromNative=async(tok,name)=>{try{const b=await (await fetch(OCCT+'open/'+encodeURIComponent(tok))).arrayBuffer();openBuf(b,name)}catch(e){console.warn(e)}};
 try{window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.ready&&window.webkit.messageHandlers.ready.postMessage(1)}catch(e){}
-size();loop();window.__app={pick,setUp,explode,select,openBuf,parts:()=>parts,setMode,onClick,toScreen,measures:()=>measures,setView,cam,root,faceInfo,faceOf};
+size();loop();window.__app={d2c:()=>window.__d2c,pick,setUp,explode,select,openBuf,parts:()=>parts,setMode,onClick,toScreen,measures:()=>measures,setView,cam,root,faceInfo,faceOf};
 </script>
 <script>if(("serviceWorker" in navigator)&&(location.protocol=="https:"||location.hostname=="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body></html>

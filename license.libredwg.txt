@@ -1,0 +1,1 @@
+DWG/DXF parsing: libredwg-web (https://github.com/mlightcad/libredwg-web) and GNU LibreDWG (https://www.gnu.org/software/libredwg/), licensed under GPL-3.0. Source code is available at those addresses.
