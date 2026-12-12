@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0b4f8a">
+<title>STEP 查看器</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="STEP 查看器"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+:root{--bg:#e8ecf1;--pn:#fff;--ink:#10131a;--mut:#5d6672;--ln:#dde2e8;--hv:#f0f3f7;--prl:#dce9f6;--pr:#0b4f8a;--cm:#c1121f}
+@supports (color:light-dark(#000,#fff)){
+:root{color-scheme:light dark;--bg:light-dark(#e8ecf1,#14171c);--pn:light-dark(#fff,#1c2026);--ink:light-dark(#10131a,#e8ebf0);--mut:light-dark(#5d6672,#9aa3ae);--ln:light-dark(#dde2e8,#2c323a);--hv:light-dark(#f0f3f7,#252a32);--pr:#0b4f8a;--prl:light-dark(#dce9f6,#1b3550);--cm:#c1121f}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font:14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding:6px 10px;cursor:pointer;min-height:34px}
+button:hover{background:var(--hv)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pr);outline-offset:1px}
+button.on{background:var(--pr);border-color:var(--pr);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:auto minmax(0,1fr);height:100%}
+#bar{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--ln)}
+#bar h1{font-size:17px;font-weight:600;margin:0 10px 0 2px;white-space:nowrap}#fname{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
+.sp{flex:1}.grp{display:flex;gap:4px;flex-wrap:wrap}
+#view{position:relative;overflow:hidden}#view canvas{display:block;touch-action:none}
+#side{background:var(--pn);border-left:1px solid var(--ln);display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;border-bottom:1px solid var(--ln)}#tabs button{flex:1;border:0;border-radius:0;background:none;border-bottom:2px solid transparent;min-height:42px}
+#tabs button.on{color:light-dark(#0b4f8a,#8cbcec);border-bottom-color:light-dark(#0b4f8a,#8cbcec);background:none;font-weight:600}
+.pane{flex:1;overflow:auto;padding:10px 12px 24px;display:none}.pane.on{display:block}
+h3{font-size:13px;margin:14px 0 6px;color:var(--mut);font-weight:600}h3:first-child{margin-top:4px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}.row label{display:flex;gap:6px;align-items:center;cursor:pointer}
+input[type=range]{flex:1;accent-color:var(--pr)}input[type=checkbox]{accent-color:var(--pr);width:16px;height:16px}
+select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding:5px 8px;min-height:34px}
+.note{color:var(--mut);font-size:12.5px;margin:6px 0}
+#sheetT{display:none}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+#side{border-left:0;border-top:1px solid var(--ln);max-height:48dvh;padding-bottom:env(safe-area-inset-bottom)}#side.min .pane{display:none!important}
+#sheetT{display:block;flex:none!important;width:48px}#fname{display:none}#bar{gap:6px;padding:6px 8px}#bar h1{font-size:15px;margin-right:2px}
+#views{flex-wrap:nowrap;overflow-x:auto;width:100%;order:5;scrollbar-width:none}#views button{flex:none;min-height:36px}#views::-webkit-scrollbar{display:none}
+.tools button{min-height:52px}.th{padding:8px 6px}input[type=checkbox]{width:20px;height:20px}select{font-size:16px}}
+</style>
+<div id="app">
+<div id="bar"><h1>STEP 查看器</h1><span id="fname"></span><span class="sp"></span>
+<div class="grp"><button id="openBtn" class="on">打开文件</button><input type="file" id="file" hidden></div>
+<div class="grp" id="views"><button data-v="iso">等轴测</button><button data-v="front">前</button><button data-v="back">后</button><button data-v="left">左</button><button data-v="right">右</button><button data-v="top">顶</button><button data-v="fit" title="F">适应</button></div>
+</div>
+<style>
+#drop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px}
+#drop .card{max-width:520px;text-align:center}#drop svg{width:min(300px,60vw);height:auto;color:var(--pr)}
+#drop h2{font-size:clamp(26px,4vw,40px);line-height:1.08;margin:10px 0 8px;font-weight:600}#drop p{color:var(--mut);margin:6px 0 16px}
+#drop.over{background:var(--prl)}#recent{margin-top:10px}
+#load{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 85%,transparent)}
+#load .box{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:18px 22px;min-width:260px}
+#load .bar{height:4px;background:var(--ln);border-radius:2px;overflow:hidden;margin-top:10px}#load .bar i{display:block;height:100%;width:30%;background:var(--pr);animation:mv 1.2s infinite ease-in-out}
+@keyframes mv{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+#tip{position:absolute;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:3px 8px;font-size:12.5px;display:none;white-space:nowrap;z-index:3}
+#mode{align-items:center;gap:8px;position:absolute;left:12px;top:10px;max-width:calc(100% - 24px);background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding:4px 4px 4px 10px;font-size:13px;display:none;z-index:2}#mode button{min-height:30px;padding:2px 10px;flex:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ml{position:absolute;transform:translate(-50%,-50%);background:var(--cm);color:#fff;border-radius:5px;padding:2px 7px;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sel{position:absolute;left:12px;bottom:12px;max-height:60%;overflow:auto;background:var(--pn);border:1px solid var(--ln);border-radius:9px;padding:10px 12px;max-width:min(360px,calc(100% - 24px));display:none;z-index:2}
+#sel b{font-size:15px;display:block;margin-bottom:2px;overflow-wrap:anywhere}#sel .k{color:var(--mut)}#sel .row button{min-height:30px;padding:3px 9px}
+</style>
+<div id="view">
+<div id="drop"><div class="card">
+<svg viewBox="0 0 300 190" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M40 120 150 160 260 120 150 80Z" fill="currentColor" fill-opacity=".08"/><path d="M80 112V62l60 22v50l-60-22Z" fill="currentColor" fill-opacity=".18"/><path d="M140 84l60-22v50l-60 22" fill="currentColor" fill-opacity=".3"/><path d="M80 62l60-22 60 22-60 22Z" fill="currentColor" fill-opacity=".1"/><path d="M58 128 150 162" stroke="#c1121f" stroke-dasharray="4 4"/><circle cx="58" cy="128" r="4" fill="#c1121f" stroke="none"/><circle cx="150" cy="162" r="4" fill="#c1121f" stroke="none"/><text x="78" y="166" fill="#c1121f" stroke="none" font-size="13" font-family="Literata,serif">1 450.0 mm</text></svg>
+<h2 id="dropH">把 STEP 文件拖到这里</h2>
+<p>支持 .step / .stp / .iges / .igs / .brep。文件只在这台设备上解析，不会上传。</p>
+<button id="openBig" class="on">选择文件…</button><div id="recent"></div>
+</div></div>
+<div id="labels"></div><div id="mode"><span id="modeT"></span><button id="modeX" aria-label="退出测量">退出</button></div><div id="tip"></div><div id="sel"></div>
+<div id="load"><div class="box"><b id="lt">正在打开…</b><div class="note" id="ls"></div><div class="bar"><i></i></div></div></div>
+</div>
+<style>
+.tn{margin-left:calc(var(--d)*14px)}.th{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;cursor:pointer}
+.th:hover{background:var(--hv)}.th.sel{background:var(--prl)}.th .c{margin-left:auto;color:var(--mut);font-size:12.5px;flex:none}
+.th .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.th .car{width:12px;flex:none;color:var(--mut);font-size:11px}
+.sw{width:11px;height:11px;border-radius:3px;flex:none}
+.mi{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border:1px solid var(--ln);border-radius:8px;margin:6px 0}
+.mi .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}.mi .d{color:var(--mut);font-size:12.5px}.mi button{margin-left:auto;min-height:28px;padding:2px 8px;flex:none}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools button{text-align:left;min-height:44px}
+.tools small{display:block;color:var(--mut);font-size:11.5px}.tools button.on small{color:#e4eef8}
+</style>
+<div id="side">
+<div id="tabs"><button data-t="tree" class="on">结构</button><button data-t="meas">测量</button><button data-t="disp">显示</button><button id="sheetT" aria-label="展开或收起面板">▴</button></div>
+<div class="pane on" id="p-tree"><div class="row"><button id="showAll">显示全部</button><button id="collapse">全部折叠</button></div><div id="tree" class="note">打开文件后在这里显示装配树。</div></div>
+<div class="pane" id="p-meas">
+<h3>测量工具</h3>
+<div class="tools">
+<button data-m="pt">点到点<small>吸附角点</small></button>
+<button data-m="dia">孔 / 圆柱<small>直径、半径</small></button>
+<button data-m="face">面到面<small>距离、夹角、孔距</small></button>
+<button data-m="box">零件尺寸<small>外形包络</small></button>
+</div>
+<p class="note">点左上角的“退出”（电脑上也可按 Esc）结束测量。测量时爆炸视图会自动收回。单位为毫米。</p>
+<div class="row"><h3 style="margin:8px 0 0">结果</h3><span class="sp"></span><button id="copyM">复制</button><button id="clearM">清空</button></div>
+<div id="mlist" class="note">还没有测量结果。</div>
+</div>
+<div class="pane" id="p-disp">
+<h3>摆放方向</h3>
+<div class="row"><button id="autoUp">自动摆正</button><button data-up="y">Y 向上</button><button data-up="z">Z 向上</button><button data-up="x">X 向上</button></div>
+<div class="row"><button id="floorBtn">点选一个平面作为底面</button></div>
+<p class="note">打开时会自动判断。如果摆得不对，就点一下它的底板平面。</p>
+<h3>爆炸视图</h3><div class="row"><input type="range" id="exp" min="0" max="100" value="0" aria-label="爆炸程度"></div>
+<h3>剖切</h3>
+<div class="row"><select id="secAx" aria-label="剖切方向"><option value="">关闭</option><option value="x">X 方向</option><option value="y">Y 方向（水平）</option><option value="z">Z 方向</option></select><label><input type="checkbox" id="secFlip">反向</label></div>
+<div class="row"><input type="range" id="sec" min="0" max="1000" value="500" aria-label="剖切位置"></div>
+<h3>外观</h3>
+<div class="row"><label><input type="checkbox" id="edges" checked>轮廓线</label><label><input type="checkbox" id="grid" checked>地面网格</label></div>
+<div class="row"><label><input type="checkbox" id="xray">全部半透明</label><label><input type="checkbox" id="orig">使用文件原色</label></div>
+</div>
+</div>
+</div>
+
+<script type="module">
+import * as THREE from './vendor.js';import {OrbitControls} from './vendor.js';
+const $=id=>document.getElementById(id),OCCT=new URL('./',location.href).href;
+const view=$('view'),PAL=['#5b7fa6','#c9ced6','#d9823b','#3f4a59','#7a9e7e','#a6785b','#8f86b8','#b8b07a','#5f9ea8','#a85b6e','#7d8792','#9fb7cf'];
+// ---------- renderer ----------
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.localClippingEnabled=true;view.prepend(r.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,1,1e6),ctr=new OrbitControls(cam,r.domElement);ctr.enableDamping=true;ctr.dampingFactor=.12;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f96,1.5));const L1=new THREE.DirectionalLight(0xffffff,1.5);cam.add(L1);L1.position.set(.6,1,.4);scene.add(cam);
+const L2=new THREE.DirectionalLight(0xffffff,.5);L2.position.set(-1,-.4,-1);scene.add(L2);
+const root=new THREE.Group();scene.add(root);const mgrp=new THREE.Group();root.add(mgrp);
+let grid=null,R=1000,parts=[],tree=null,modelC=new THREE.Vector3(),clip=new THREE.Plane(new THREE.Vector3(1,0,0),0),wbox=new THREE.Box3();
+function size(){const w=view.clientWidth,h=view.clientHeight;r.setSize(w,h);cam.aspect=w/Math.max(h,1);cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(view);
+// ---------- loading ----------
+function parseCAD(o,buf,ext){const p={linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:0.0008,angularDeflection:0.3};
+const u=new Uint8Array(buf),x=ext;const res=x=='igs'||x=='iges'?o.ReadIgesFile(u,p):x=='brep'||x=='brp'?o.ReadBrepFile(u,p):o.ReadStepFile(u,p);
+if(!res.success)throw new Error('文件无法解析');const tr=[];
+const meshes=res.meshes.map(m=>{const pos=new Float32Array(m.attributes.position.array),idx=new Uint32Array(m.index.array);const nm=m.attributes.normal?new Float32Array(m.attributes.normal.array):null;
+tr.push(pos.buffer,idx.buffer);if(nm)tr.push(nm.buffer);return{name:m.name||'',color:m.color||null,pos,nm,idx,faces:(m.brep_faces||[]).map(f=>[f.first,f.last])}});
+return{res:{root:res.root,meshes},tr}}
+const workerSrc=`importScripts('${OCCT}occt-import-js.js');const parseCAD=${parseCAD.toString()};
+const P=occtimportjs({locateFile:f=>'${OCCT}'+f});
+onmessage=async e=>{try{const o=await P;postMessage({st:'parse'});const r=parseCAD(o,e.data.buf,e.data.ext);postMessage({res:r.res},r.tr)}catch(err){postMessage({err:String(err.message||err)})}}`;
+let worker=null,noWorker=!!window.FORCE_MAIN_THREAD,mainOcct=null;
+function getWorker(){if(!worker)worker=new Worker(URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'})));return worker}
+function loadMain(){if(mainOcct)return mainOcct;return mainOcct=new Promise((ok,no)=>{const s=document.createElement('script');s.src=OCCT+'occt-import-js.js';s.onload=()=>occtimportjs({locateFile:f=>OCCT+f}).then(ok,no);s.onerror=()=>no(new Error('解析引擎加载失败'));document.head.appendChild(s)})}
+async function parseMain(buf,ext){stage('加载解析引擎');const o=await loadMain();stage('解析几何（这期间画面会暂停一下）');await new Promise(r=>setTimeout(r,50));return parseCAD(o,buf,ext).res}
+function parseWorker(buf,ext){return new Promise((ok,no)=>{let w;try{w=getWorker()}catch(e){no(e);return}let started=false;
+ w.onmessage=e=>{if(e.data.st){started=true;stage('解析几何（大装配可能要十几秒）')}else if(e.data.err)no(Object.assign(new Error(e.data.err),{parse:started}));else ok(e.data.res)};
+ w.onerror=e=>{e.preventDefault&&e.preventDefault();no(new Error(e.message||'worker'))};w.postMessage({buf:buf.slice(0),ext})})}
+let tStart=0,tInt=0;
+function busy(on,t,s){$('load').style.display=on?'flex':'none';if(t)$('lt').textContent=t;if(s!=null)$('ls').textContent=s;clearInterval(tInt);
+ if(on){tStart=performance.now();tInt=setInterval(()=>{$('ls').dataset.t=((performance.now()-tStart)/1000|0);$('ls').textContent=($('ls').dataset.s||'')+' · 已用 '+$('ls').dataset.t+' 秒'},500)}}
+function stage(s){$('ls').dataset.s=s;$('ls').textContent=s}
+async function openBuf(buf,name,save=true){
+ const ext=(name.split('.').pop()||'').toLowerCase();if(!/^(step|stp|iges|igs|brep|brp)$/.test(ext)){$('drop').style.display='flex';$('drop').querySelector('p').textContent='「'+name+'」不是 STEP / IGES / BREP 文件，请重新选择。';return}$('drop').style.display='none';busy(true,'正在打开 '+name);stage(worker?'解析几何':'加载解析引擎（首次约 7 MB）');
+ if(save)saveRecent(name,buf);
+ let res=null,errMsg='';
+ if(!noWorker){try{res=await parseWorker(buf,ext)}catch(e){if(e.parse)errMsg=e.message;else{noWorker=true;try{worker&&worker.terminate()}catch(_){}worker=null}}}
+ if(!res&&noWorker&&!errMsg){try{res=await parseMain(buf.slice(0),ext)}catch(e){errMsg=e.message}}
+ if(!res){busy(false);$('drop').style.display='flex';$('drop').querySelector('p').textContent='打开失败：'+(errMsg||'未知错误')+'。请确认文件是 STEP / IGES 格式。';return}
+ stage('构建模型');await new Promise(r=>setTimeout(r,30));
+ if(/^(step|stp)$/.test(ext)&&res.meshes.some(m=>!m.name)){try{nameBodies(new TextDecoder('utf-8').decode(buf),res.meshes)}catch(e){console.warn(e)}}build(res,name);busy(false);
+}
+$('file').onchange=e=>{const f=e.target.files[0];if(f)f.arrayBuffer().then(b=>openBuf(b,f.name));e.target.value=''};
+$('openBtn').onclick=$('openBig').onclick=()=>$('file').click();
+['dragover','dragenter'].forEach(t=>view.addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
+view.addEventListener('dragleave',()=>$('drop').classList.remove('over'));
+view.addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');const f=e.dataTransfer.files[0];if(f)f.arrayBuffer().then(b=>openBuf(b,f.name))});
+// recent file via IndexedDB
+function idb(){return new Promise((ok,no)=>{try{const q=indexedDB.open('stepviewer',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}})}
+async function saveRecent(name,buf){try{if(buf.byteLength>80e6)return;const db=await idb();db.transaction('f','readwrite').objectStore('f').put({name,buf:buf.slice(0)},'last')}catch(e){}}
+(async()=>{try{const db=await idb();const q=db.transaction('f').objectStore('f').get('last');q.onsuccess=()=>{const v=q.result;if(!v)return;const b=document.createElement('button');b.textContent='重新打开：'+v.name;b.onclick=()=>openBuf(v.buf,v.name,false);$('recent').appendChild(b)}}catch(e){}})();
+
+// ---------- recover names of multi-body parts from the STEP text ----------
+function decodeS(s){return s.replace(/\\X2\\((?:[0-9A-Fa-f]{4})+)\\X0\\/g,(m,h)=>h.match(/.{4}/g).map(x=>String.fromCharCode(parseInt(x,16))).join('')).replace(/\\X\\([0-9A-Fa-f]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/''/g,"'")}
+function stepBodies(text){const E=new Map();const d=text.slice(text.indexOf('DATA;')+5);
+ for(const e of d.split(/;\s*(?=#\d+\s*=)/)){const m=/^\s*#(\d+)\s*=\s*([A-Z_0-9]*)\s*\(([\s\S]*)$/.exec(e);if(m)E.set(+m[1],{t:m[2],b:m[3]})}
+ const refs=b=>Array.from(b.matchAll(/#(\d+)/g),x=>+x[1]),ty={};for(const[k,v]of E)(ty[v.t]??=[]).push(k);const L=t=>ty[t]||[];
+ const pn=new Map();L('PRODUCT').forEach(k=>{const s=/^\s*'((?:[^']|'')*)'/.exec(E.get(k).b);pn.set(k,decodeS(s?s[1]:''))});
+ const f2p=new Map();[...L('PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE'),...L('PRODUCT_DEFINITION_FORMATION')].forEach(k=>f2p.set(k,refs(E.get(k).b).find(r=>pn.has(r))));
+ const d2p=new Map();L('PRODUCT_DEFINITION').forEach(k=>{const f=refs(E.get(k).b).find(r=>f2p.has(r));if(f)d2p.set(k,f2p.get(f))});
+ const s2p=new Map();L('PRODUCT_DEFINITION_SHAPE').forEach(k=>{const r=refs(E.get(k).b).find(r=>d2p.has(r));if(r)s2p.set(k,d2p.get(r))});
+ const r2p=new Map();L('SHAPE_DEFINITION_REPRESENTATION').forEach(k=>{const[a,b]=refs(E.get(k).b);if(s2p.has(a))r2p.set(b,s2p.get(a))});
+ const srr=[];for(const[k,v]of E)if((v.t=='SHAPE_REPRESENTATION_RELATIONSHIP'||(!v.t&&v.b.includes('SHAPE_REPRESENTATION_RELATIONSHIP')))&&!v.b.includes('WITH_TRANSFORMATION'))srr.push(refs(v.b).slice(-2));
+ for(let p=0;p<3;p++)for(const[a,b]of srr){if(r2p.has(a)&&!r2p.has(b))r2p.set(b,r2p.get(a));else if(r2p.has(b)&&!r2p.has(a))r2p.set(a,r2p.get(b))}
+ const isF=r=>{const t=E.get(r)?.t;return t=='ADVANCED_FACE'||t=='FACE_SURFACE'};
+ const pts=sh=>{const out=[],seen=new Set(),st=[sh];while(st.length){const id=st.pop();if(seen.has(id))continue;seen.add(id);const e=E.get(id);if(!e)continue;
+  if(e.t=='VERTEX_POINT'){const c=E.get(refs(e.b)[0]);if(c){const n=c.b.match(/-?[\d.]+(?:E[-+]?\d+)?/gi);if(n&&n.length>=3)out.push(n.slice(-3).map(Number))}continue}
+  if(e.t!='EDGE_CURVE'&&/SURFACE$|^PLANE$|CURVE|^LINE$|^CIRCLE$|^ELLIPSE$|POINT$|DIRECTION|AXIS|VECTOR/.test(e.t))continue;refs(e.b).forEach(r=>st.push(r))}return out};
+ const prods={};for(const[rep,prod]of r2p){const v=E.get(rep);if(!v)continue;for(const it of refs(v.b)){const e=E.get(it);if(!e)continue;
+  if(e.t=='MANIFOLD_SOLID_BREP'||e.t=='BREP_WITH_VOIDS'){const sh=refs(e.b)[0];(prods[prod]??=[]).push({nf:refs(E.get(sh)?.b||'').filter(isF).length,sh})}
+  else if(e.t=='SHELL_BASED_SURFACE_MODEL')refs(e.b).forEach(sh=>(prods[prod]??=[]).push({nf:refs(E.get(sh)?.b||'').filter(isF).length,sh}))}}
+ return Object.entries(prods).map(([p,b])=>({name:pn.get(+p)||'',b,pts:sh=>pts(sh)}))}
+function shapeSig(P){if(P.length<3)return[0,0,0];const c=[0,0,0];P.forEach(p=>{for(let i=0;i<3;i++)c[i]+=p[i]/P.length});const M=[[0,0,0],[0,0,0],[0,0,0]];
+ P.forEach(p=>{for(let i=0;i<3;i++)for(let j=0;j<3;j++)M[i][j]+=(p[i]-c[i])*(p[j]-c[j])});const ax=jacobi(M).map(e=>e.v);
+ const ex=ax.map(a=>{let lo=1e18,hi=-1e18;P.forEach(p=>{const d=p[0]*a.x+p[1]*a.y+p[2]*a.z;lo=Math.min(lo,d);hi=Math.max(hi,d)});return hi-lo}).sort((a,b)=>b-a);return ex}
+function meshPts(m){const a=m.pos,o=[],s=Math.max(1,Math.floor(a.length/3/4000));for(let i=0;i<a.length/3;i+=s)o.push([a[3*i],a[3*i+1],a[3*i+2]]);return o}
+function nameBodies(text,meshes){let prods;try{prods=stepBodies(text).filter(p=>p.name&&p.b.length)}catch(e){return}
+ const same=(S,k,b)=>b.length<=S.length-k&&b.every((x,j)=>x.nf==S[k+j]);
+ for(let i=0;i<meshes.length;){if(meshes[i].name){i++;continue}let j=i;while(j<meshes.length&&!meshes[j].name)j++;const S=meshes.slice(i,j).map(m=>m.faces.length||0);
+  for(let k=0;k<S.length;){let c=prods.filter(p=>same(S,k,p.b));if(!c.length){k++;continue}const ml=Math.max(...c.map(p=>p.b.length));c=c.filter(p=>p.b.length==ml);
+   let best=c[0];if(new Set(c.map(p=>p.name)).size>1){let bs=1e18;c.forEach(p=>{let sc=0;p.b.forEach((b,q)=>{const s1=shapeSig(p.pts(b.sh)),s2=shapeSig(meshPts(meshes[i+k+q]));sc+=s1.reduce((a,v,z)=>a+Math.abs(v-s2[z]),0)});if(sc<bs){bs=sc;best=p}})}
+   for(let q=0;q<ml;q++)meshes[i+k+q].name=best.name;k+=ml}
+  i=j}}
+// ---------- build ----------
+function colorFor(name){let h=0;for(const c of name)h=(h*31+c.codePointAt(0))>>>0;return PAL[h%PAL.length]}
+function build(res,name){
+ clearMeasures();select(null);mgrp.clear();
+ parts.forEach(p=>{p.mesh.geometry.dispose();p.edge.geometry.dispose();root.remove(p.mesh)});parts=[];
+ res.meshes.forEach((m,i)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.pos,3));
+  if(m.nm)g.setAttribute('normal',new THREE.BufferAttribute(m.nm,3));g.setIndex(new THREE.BufferAttribute(m.idx,1));if(!m.nm)g.computeVertexNormals();g.computeBoundingBox();
+  const nm=m.name||'未命名零件',oc=m.color?new THREE.Color(...m.color):new THREE.Color('#9aa3ad');
+  const mat=new THREE.MeshStandardMaterial({color:colorFor(nm),metalness:.15,roughness:.55,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,clippingPlanes:[]});
+  const mesh=new THREE.Mesh(g,mat),edge=new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:0x1d242d,transparent:true,opacity:.4,clippingPlanes:[]}));
+  mesh.add(edge);root.add(mesh);const c=new THREE.Vector3();g.boundingBox.getCenter(c);
+  const faces=m.faces.length?m.faces:[[0,m.idx.length/3-1]];
+  parts.push({i,mesh,edge,name:nm,auto:new THREE.Color(colorFor(nm)),orig:oc,c,faces,fc:{},path:''});mesh.userData.pi=i});
+ tree=res.root;markPaths(tree,[]);buildTree();
+ const lb=new THREE.Box3();parts.forEach(p=>lb.union(p.mesh.geometry.boundingBox));lb.getCenter(modelC);
+ $('fname').textContent=name+' · '+parts.length+' 个实体';
+ setUp(autoUp());setView('iso');applyColors();applyXray();applySection();
+}
+function markPaths(n,path){const p=n.name?[...path,n.name]:path;(n.meshes||[]).forEach(i=>parts[i]&&(parts[i].path=p.join(' / ')));(n.children||[]).forEach(c=>markPaths(c,p))}
+function applyColors(){const o=$('orig').checked;parts.forEach(p=>p.mesh.material.color.copy(o?p.orig:p.auto))}
+$('orig').onchange=applyColors;
+// ---------- orientation / framing ----------
+function setUp(upLocal){explode(0);root.quaternion.setFromUnitVectors(upLocal.clone().normalize(),new THREE.Vector3(0,1,0));reframe()}
+
+function autoUp(){const cl=new Map();let tot=0;const cen=new THREE.Vector3();
+ parts.forEach((p,i)=>p.faces.forEach((f,fi)=>{const x=faceInfo(i,fi);tot+=x.area;cen.add(x.cen.clone().multiplyScalar(x.area));if(x.type!='plane')return;
+  const n=x.n.clone();const big=[n.x,n.y,n.z].reduce((a,v,k,arr)=>Math.abs(v)>Math.abs(arr[a])?k:a,0);if(n.getComponent(big)<0)n.negate();
+  const key=n.toArray().map(v=>Math.round(v*40)).join(',');const c=cl.get(key)||{a:0,n:new THREE.Vector3(),pts:new THREE.Vector3()};c.a+=x.area;c.n.add(n.clone().multiplyScalar(x.area));c.pts.add(x.cen.clone().multiplyScalar(x.area));cl.set(key,c)}));
+ if(!cl.size||!tot)return new THREE.Vector3(0,1,0);cen.multiplyScalar(1/tot);
+ const b=[...cl.values()].sort((a,c)=>c.a-a.a)[0];const n=b.n.normalize();
+ if(Math.max(Math.abs(n.x),Math.abs(n.y),Math.abs(n.z))>Math.cos(THREE.MathUtils.degToRad(3)))return new THREE.Vector3(0,1,0);
+ const pc=b.pts.multiplyScalar(1/b.a);if(cen.clone().sub(pc).dot(n)<0)n.negate();return n}
+function reframe(){root.position.set(0,0,0);root.updateMatrixWorld(true);wbox.makeEmpty();
+ parts.forEach(p=>{const b=p.mesh.geometry.boundingBox.clone().applyMatrix4(root.matrixWorld);wbox.union(b)});
+ const c=wbox.getCenter(new THREE.Vector3());root.position.copy(c).negate();root.updateMatrixWorld(true);wbox.translate(c.clone().negate());
+ R=Math.max(wbox.getSize(new THREE.Vector3()).length()/2,1);cam.near=R/200;cam.far=R*200;cam.updateProjectionMatrix();
+ if(grid){scene.remove(grid);grid.geometry.dispose()}const s=Math.pow(10,Math.round(Math.log10(R*2.4)));
+ grid=new THREE.GridHelper(s*2,40,0x8893a0,0x8893a0);grid.material.transparent=true;grid.material.opacity=.22;grid.position.y=wbox.min.y-R*.002;grid.visible=$('grid').checked;scene.add(grid);applySection()}
+const DIRS={iso:[-1.1,.85,1.3],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,.0001]};
+function setView(v){if(!parts.length)return;let d=DIRS[v];if(v=='fit'){d=cam.position.clone().sub(ctr.target).normalize().toArray()}
+ const a=new THREE.Vector3(...d).normalize().multiplyScalar(R/Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*.8/Math.min(1,Math.max(cam.aspect,.45)));cam.position.copy(a);ctr.target.set(0,0,0);ctr.update()}
+$('views').onclick=e=>{const v=e.target.dataset.v;if(v)setView(v)};
+document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const v={x:[1,0,0],y:[0,1,0],z:[0,0,1]}[b.dataset.up];setUp(new THREE.Vector3(...v));setView('iso')});
+$('autoUp').onclick=()=>{setUp(autoUp());setView('iso')};
+$('grid').onchange=e=>grid&&(grid.visible=e.target.checked);
+$('edges').onchange=e=>parts.forEach(p=>p.edge.visible=e.target.checked);
+function applyXray(){const x=$('xray').checked;parts.forEach(p=>{const m=p.mesh.material,t=x||p.ghost;m.transparent=t;m.opacity=t?.3:1;m.depthWrite=!t})}
+$('xray').onchange=applyXray;
+// explode
+let expF=0;function explode(f){expF=f;$('exp').value=f*100/1.2;parts.forEach(p=>p.mesh.position.copy(p.c).sub(modelC).multiplyScalar(f));mgrp.visible=f==0;$('labels').style.display=f==0?'':'none'}
+$('exp').oninput=e=>{explode(e.target.value/100*1.2)};
+// section
+function applySection(){const ax=$('secAx').value,on=!!ax;parts.forEach(p=>{p.mesh.material.clippingPlanes=on?[clip]:[];p.edge.material.clippingPlanes=on?[clip]:[];p.mesh.material.needsUpdate=true;p.edge.material.needsUpdate=true});
+ if(!on)return;const k={x:0,y:1,z:2}[ax],n=new THREE.Vector3();n.setComponent(k,$('secFlip').checked?1:-1);
+ const lo=wbox.min.getComponent(k),hi=wbox.max.getComponent(k),v=lo+(hi-lo)*$('sec').value/1000;clip.set(n,-n.getComponent(k)*v)}
+$('secAx').onchange=$('secFlip').onchange=$('sec').oninput=applySection;
+// ---------- tree ----------
+const rows=[];
+function desc(n){let a=[...(n.meshes||[])];(n.children||[]).forEach(c=>a=a.concat(desc(c)));return a}
+function row(label,ids,d,caret,sw){const el=document.createElement('div');el.className='tn';el.style.setProperty('--d',d);
+ const h=document.createElement('div');h.className='th';const car=document.createElement('span');car.className='car';car.textContent=caret?'▾':'';
+ const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.setAttribute('aria-label','显示 '+label);
+ h.append(car,cb);if(sw){const s=document.createElement('span');s.className='sw';s.style.background=sw;h.append(s)}
+ const t=document.createElement('span');t.className='t';t.textContent=label;t.title=label;const c=document.createElement('span');c.className='c';c.textContent=ids.length>1?'×'+ids.length:'';h.append(t,c);el.append(h);
+ cb.onclick=e=>{e.stopPropagation();ids.forEach(i=>parts[i].mesh.visible=cb.checked);syncChecks()};
+ h.onclick=()=>select(ids);rows.push({h,cb,ids});return{el,car}}
+function buildTree(){rows.length=0;const box=$('tree');box.textContent='';box.className='';
+ let n=tree;while(n&&!(n.meshes||[]).length&&(n.children||[]).length==1)n=n.children[0];
+ const walk=(n,d,parent)=>{const ids=desc(n);if(!ids.length)return;const kids=document.createElement('div');
+  const {el,car}=row(n.name||'装配',ids,d,true);parent.append(el);el.append(kids);
+  el.querySelector('.th').ondblclick=()=>{kids.hidden=!kids.hidden;car.textContent=kids.hidden?'▸':'▾'};
+  car.onclick=e=>{e.stopPropagation();kids.hidden=!kids.hidden;car.textContent=kids.hidden?'▸':'▾'};
+  (n.children||[]).forEach(c=>walk(c,d+1,kids));
+  const by={};(n.meshes||[]).forEach(i=>(by[parts[i].name]??=[]).push(i));
+  Object.entries(by).forEach(([nm,a])=>kids.append(row(nm,a,d+1,false,'#'+parts[a[0]].auto.getHexString()).el))};
+ walk(n,0,box)}
+function syncChecks(){rows.forEach(r=>r.cb.checked=r.ids.some(i=>parts[i].mesh.visible))}
+$('showAll').onclick=()=>{parts.forEach(p=>{p.mesh.visible=true;p.ghost=false});applyXray();syncChecks()};
+$('collapse').onclick=()=>document.querySelectorAll('#tree .tn>div:last-child').forEach(k=>{if(k.classList.contains('th'))return;k.hidden=true;const c=k.parentElement.querySelector('.car');if(c&&c.textContent)c.textContent='▸'});
+// tabs
+const side=$('side');function sheet(min){side.classList.toggle('min',min);$('sheetT').textContent=min?'▴':'▾'}
+if(innerWidth<=760)sheet(true);$('sheetT').onclick=()=>sheet(!side.classList.contains('min'));
+document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.onclick=()=>{if(innerWidth<=760&&b.classList.contains('on')&&!side.classList.contains('min')){sheet(true);return}sheet(false);document.querySelectorAll('#tabs button[data-t],.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('p-'+b.dataset.t).classList.add('on')});
+// ---------- selection ----------
+let sel=[];
+function select(ids){sel.forEach(i=>parts[i]&&parts[i].mesh.material.emissive.set(0));sel=ids||[];sel.forEach(i=>parts[i].mesh.material.emissive.set(0x0b4f8a));
+ rows.forEach(r=>r.h.classList.toggle('sel',sel.length>0&&r.ids.length==sel.length&&r.ids.every(i=>sel.includes(i))));
+ const box=$('sel');if(!sel.length){box.style.display='none';return}
+ const b=new THREE.Box3();sel.forEach(i=>b.union(worldBoxOf(i)));const s=b.getSize(new THREE.Vector3());const p=parts[sel[0]];
+ const same=parts.filter(x=>x.name==p.name).length;
+ box.innerHTML='';const t=document.createElement('b');t.textContent=sel.length>1?p.name+(sel.every(i=>parts[i].name==p.name)?'':' 等')+'（'+sel.length+' 个）':p.name;box.append(t);
+ const add=(k,v)=>{const d=document.createElement('div');const s1=document.createElement('span');s1.className='k';s1.textContent=k+'：';d.append(s1,v);box.append(d)};
+ if(p.path)add('位置',p.path);add('外形',`${fmt(s.x)} × ${fmt(s.y)} × ${fmt(s.z)} mm`);if(sel.length==1)add('同名零件',same+' 个');
+ const bt=document.createElement('div');bt.className='row';[['隐藏',()=>{sel.forEach(i=>parts[i].mesh.visible=false);syncChecks();select(null)}],['只显示它',()=>{parts.forEach((q,i)=>q.mesh.visible=sel.includes(i));syncChecks()}],['半透明',()=>{sel.forEach(i=>parts[i].ghost=!parts[i].ghost);applyXray()}],['对准',()=>focusBox(b)]].forEach(([l,f])=>{const x=document.createElement('button');x.textContent=l;x.onclick=f;bt.append(x)});box.append(bt);box.style.display='block'}
+function worldBoxOf(i){const p=parts[i];p.mesh.updateMatrixWorld(true);const g=p.mesh.geometry,a=g.attributes.position,b=new THREE.Box3(),v=new THREE.Vector3();
+ for(let k=0;k<a.count;k++){v.fromBufferAttribute(a,k).applyQuaternion(root.quaternion);b.expandByPoint(v)}return b}
+function focusBox(b){const c=b.getCenter(new THREE.Vector3()).applyMatrix4(new THREE.Matrix4().makeTranslation(root.position.x,root.position.y,root.position.z));
+ const rr=Math.max(b.getSize(new THREE.Vector3()).length()/2,R*.05),dir=cam.position.clone().sub(ctr.target).normalize();ctr.target.copy(c);cam.position.copy(c).add(dir.multiplyScalar(rr/Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*1.3));ctr.update()}
+// ---------- geometry analysis ----------
+function fmt(v){v=Math.abs(v);return v<100?v.toFixed(2):v.toFixed(1)}
+function faceOf(pi,tri){const f=parts[pi].faces;let lo=0,hi=f.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(tri<f[m][0])hi=m-1;else if(tri>f[m][1])lo=m+1;else return m}return 0}
+function jacobi(A){const a=A.map(r=>r.slice()),V=[[1,0,0],[0,1,0],[0,0,1]];
+ for(let it=0;it<50;it++){let p=0,q=1;if(Math.abs(a[0][2])>Math.abs(a[p][q]))q=2;if(Math.abs(a[1][2])>Math.abs(a[p][q])){p=1;q=2}
+  if(Math.abs(a[p][q])<1e-12)break;const th=.5*Math.atan2(2*a[p][q],a[q][q]-a[p][p]),c=Math.cos(th),s=Math.sin(th);
+  for(let k=0;k<3;k++){const x=a[k][p],y=a[k][q];a[k][p]=c*x-s*y;a[k][q]=s*x+c*y}
+  for(let k=0;k<3;k++){const x=a[p][k],y=a[q][k];a[p][k]=c*x-s*y;a[q][k]=s*x+c*y}
+  for(let k=0;k<3;k++){const x=V[k][p],y=V[k][q];V[k][p]=c*x-s*y;V[k][q]=s*x+c*y}}
+ return [0,1,2].map(i=>({l:a[i][i],v:new THREE.Vector3(V[0][i],V[1][i],V[2][i])})).sort((x,y)=>x.l-y.l)}
+function faceInfo(pi,fi){const P=parts[pi];if(P.fc[fi])return P.fc[fi];const g=P.mesh.geometry,pos=g.attributes.position,nor=g.attributes.normal,idx=g.index.array,[f0,f1]=P.faces[fi];
+ const vs=new Set(),A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),cen=new THREE.Vector3();let area=0;const tris=[];
+ for(let t=f0;t<=f1;t++){const a=idx[3*t],b=idx[3*t+1],c=idx[3*t+2];vs.add(a);vs.add(b);vs.add(c);tris.push(a,b,c);A.fromBufferAttribute(pos,a);B.fromBufferAttribute(pos,b);C.fromBufferAttribute(pos,c);
+  const ar=B.clone().sub(A).cross(C.clone().sub(A)).length()/2;area+=ar;cen.add(A.add(B).add(C).multiplyScalar(ar/3))}
+ cen.multiplyScalar(1/Math.max(area,1e-12));const ids=[...vs],n=new THREE.Vector3(),M=[[0,0,0],[0,0,0],[0,0,0]],mean=new THREE.Vector3();
+ ids.forEach(k=>{n.fromBufferAttribute(nor,k).normalize();mean.add(n);const a=n.toArray();for(let i=0;i<3;i++)for(let j=0;j<3;j++)M[i][j]+=a[i]*a[j]/ids.length});
+ const info={pi,fi,tris,area,cen,type:'other'};mean.normalize();
+ if(ids.every(k=>n.fromBufferAttribute(nor,k).normalize().dot(mean)>.9995)){info.type='plane';info.n=mean.clone()}
+ else{const e=jacobi(M);if(e[0].l<2e-4&&e[1].l>5e-3){const d=e[0].v.normalize(),u=new THREE.Vector3(1,0,0);if(Math.abs(u.dot(d))>.9)u.set(0,1,0);u.sub(d.clone().multiplyScalar(u.dot(d))).normalize();const w=d.clone().cross(u);
+  const S=[[0,0,0],[0,0,0],[0,0,0]],b=[0,0,0],p=new THREE.Vector3(),rows2=[];
+  ids.forEach(k=>{p.fromBufferAttribute(pos,k);n.fromBufferAttribute(nor,k);let nx=n.dot(u),ny=n.dot(w);const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const px=p.dot(u),py=p.dot(w);rows2.push([px,py,nx,ny]);
+   [[1,0,nx,px],[0,1,ny,py]].forEach(([x,y,z,v])=>{const q=[x,y,z];for(let i=0;i<3;i++){b[i]+=q[i]*v;for(let j=0;j<3;j++)S[i][j]+=q[i]*q[j]}})});
+  const sol=solve3(S,b);if(sol){const[ax,ay,rr]=sol;let err=0;rows2.forEach(([px,py,nx,ny])=>{err+=(px-ax-rr*nx)**2+(py-ay-rr*ny)**2});err=Math.sqrt(err/rows2.length);
+   if(Math.abs(rr)>1e-3&&err<Math.max(.01*Math.abs(rr),.03)){info.type='cyl';info.r=Math.abs(rr);info.d=d;const a0=u.clone().multiplyScalar(ax).add(w.clone().multiplyScalar(ay));info.ax=a0.add(d.clone().multiplyScalar(cen.clone().sub(a0).dot(d)))}}}}
+ return P.fc[fi]=info}
+function solve3(A,b){const m=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(m[r][c])>Math.abs(m[p][c]))p=r;if(Math.abs(m[p][c])<1e-12)return null;[m[c],m[p]]=[m[p],m[c]];
+ for(let r=0;r<3;r++)if(r!=c){const f=m[r][c]/m[c][c];for(let k=c;k<4;k++)m[r][k]-=f*m[c][k]}}return[0,1,2].map(i=>m[i][3]/m[i][i])}
+// ---------- picking ----------
+const rc=new THREE.Raycaster(),ndc=new THREE.Vector2();let mouse=null,hoverDirty=false;
+function pick(cx,cy){const b=r.domElement.getBoundingClientRect();ndc.set((cx-b.left)/b.width*2-1,-(cy-b.top)/b.height*2+1);rc.setFromCamera(ndc,cam);
+ const sec=$('secAx').value;const hits=rc.intersectObjects(parts.filter(p=>p.mesh.visible).map(p=>p.mesh),false).filter(h=>!sec||clip.distanceToPoint(h.point)>=0);
+ const xr=$('xray').checked;const h=hits.find(h=>xr||!parts[h.object.userData.pi].ghost)||hits[0];if(!h)return null;
+ const pi=h.object.userData.pi,local=root.worldToLocal(h.point.clone()).sub(parts[pi].mesh.position);return{pi,tri:h.faceIndex,local,h}}
+function toScreen(vLocal){const v=root.localToWorld(vLocal.clone()).project(cam);const b=r.domElement;return{x:(v.x+1)/2*b.clientWidth,y:(1-v.y)/2*b.clientHeight,z:v.z}}
+function snapPoint(hit,cx,cy){const P=parts[hit.pi],idx=P.mesh.geometry.index.array,pos=P.mesh.geometry.attributes.position,b=r.domElement.getBoundingClientRect();
+ let best=null,bd=ptype=='touch'?30:14;for(let k=0;k<3;k++){const v=new THREE.Vector3().fromBufferAttribute(pos,idx[3*hit.tri+k]);const s=toScreen(v);const d=Math.hypot(s.x-(cx-b.left),s.y-(cy-b.top));if(d<bd){bd=d;best=v}}
+ const fi=faceOf(hit.pi,hit.tri),f=faceInfo(hit.pi,fi);
+ return best?{p:best,snap:true}:{p:hit.local.clone(),snap:false}}
+// ---------- measurement ----------
+let mode='',pend=[],measures=[],mid=0;const hov=new THREE.Group();scene.add(hov);
+const MRED=new THREE.Color('#c1121f');
+function setMode(m){mode=mode==m?'':m;pend=[];clearHover();document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==mode));$('floorBtn').classList.toggle('on',mode=='floor');
+ if(mode&&mode!='floor'&&expF)explode(0);if(mode&&innerWidth<=760)sheet(true);const txt={pt:'点到点：点第一个点（靠近角点会吸附）',dia:'孔 / 圆柱：点一个圆柱面或孔壁',face:'面到面：点第一个面',box:'零件尺寸：点一个零件',floor:'点选一个平面作为底面'}[mode];
+ $('mode').style.display=mode?'flex':'none';$('modeT').textContent=txt||'';r.domElement.style.cursor=mode?'crosshair':''}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));$('floorBtn').onclick=()=>setMode('floor');
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'&&e.target.type!='range'&&e.target.type!='checkbox')return;if(e.key=='Escape'){if(pend.length){pend=[];clearHover();setMode(mode);setMode(mode)}else if(mode)setMode(mode);else select(null)}
+ if(e.key=='f'||e.key=='F')setView('fit');if((e.key=='Delete'||e.key=='Backspace')&&sel.length&&!mode){sel.forEach(i=>parts[i].mesh.visible=false);syncChecks();select(null)}});
+function line(a,b,dash){const g=new THREE.BufferGeometry().setFromPoints([a,b]);const m=dash?new THREE.LineDashedMaterial({color:MRED,dashSize:R/120,gapSize:R/200,depthTest:false}):new THREE.LineBasicMaterial({color:MRED,depthTest:false});const l=new THREE.Line(g,m);if(dash)l.computeLineDistances();l.renderOrder=10;return l}
+function dot(p,s=1){const m=new THREE.Mesh(new THREE.SphereGeometry(R/260*s,12,8),new THREE.MeshBasicMaterial({color:MRED,depthTest:false}));m.position.copy(p);m.renderOrder=11;return m}
+function faceMesh(f,col,op=.55){const pos=parts[f.pi].mesh.geometry.attributes.position,a=new Float32Array(f.tris.length*3);f.tris.forEach((k,i)=>{a[3*i]=pos.getX(k);a[3*i+1]=pos.getY(k);a[3*i+2]=pos.getZ(k)});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false}));m.renderOrder=9;return m}
+function addMeasure(kind,val,detail,objs,at){const g=new THREE.Group();objs.forEach(o=>g.add(o));mgrp.add(g);const el=document.createElement('div');el.className='ml';el.textContent=val;$('labels').append(el);
+ measures.push({id:++mid,kind,val,detail,g,el,at});renderList()}
+function renderList(){const l=$('mlist');l.textContent='';l.className=measures.length?'':'note';if(!measures.length){l.textContent='还没有测量结果。';return}
+ measures.forEach((m,k)=>{const d=document.createElement('div');d.className='mi';const t=document.createElement('div');const v=document.createElement('div');v.className='v';v.textContent=m.val;
+  const s=document.createElement('div');s.className='d';s.textContent=(k+1)+'. '+m.kind+(m.detail?' · '+m.detail:'');t.append(v,s);const x=document.createElement('button');x.textContent='删除';x.onclick=()=>{m.g.removeFromParent();m.el.remove();measures=measures.filter(q=>q!=m);renderList()};d.append(t,x);l.append(d)})}
+function clearMeasures(){measures.forEach(m=>{m.g.removeFromParent();m.el.remove()});measures=[];renderList();pend=[];clearHover()}
+$('clearM').onclick=clearMeasures;
+$('copyM').onclick=async()=>{const t=measures.map((m,k)=>`${k+1}. ${m.kind}：${m.val}${m.detail?'（'+m.detail+'）':''}`).join('\n');try{await navigator.clipboard.writeText(t);$('copyM').textContent='已复制'}catch(e){$('copyM').textContent='复制失败'}setTimeout(()=>$('copyM').textContent='复制',1500)};
+function clearHover(){hov.clear();if(pendObj){pendObj.forEach(o=>o.removeFromParent());pendObj=null}$('tip').style.display='none'}
+let pendObj=null;
+const toW=v=>v.clone().applyQuaternion(root.quaternion);
+function describe(f){return f.type=='plane'?`平面 · 面积 ${(f.area/100).toFixed(1)} cm²`:f.type=='cyl'?`圆柱面 · Ø ${fmt(2*f.r)} mm`:`曲面 · 面积 ${(f.area/100).toFixed(1)} cm²`}
+function onClick(cx,cy){const hit=pick(cx,cy);
+ if(!mode){select(hit?[hit.pi]:null);return}if(!hit)return;const fi=faceOf(hit.pi,hit.tri),f=faceInfo(hit.pi,fi);
+ if(mode=='floor'){if(f.type!='plane'){flash('这不是平面，请点一个平整的面');return}const n=f.n.clone();if(toW(n).dot(cam.position.clone().sub(ctr.target))<0)n.negate();setMode('floor');setUp(n);setView('iso');return}
+ if(mode=='box'){const b=worldBoxOf(hit.pi),s=b.getSize(new THREE.Vector3());const inv=root.quaternion.clone().invert();
+  const cs=[];for(let i=0;i<8;i++)cs.push(new THREE.Vector3(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).applyQuaternion(inv));
+  const E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];addMeasure('零件尺寸',`${fmt(s.x)} × ${fmt(s.y)} × ${fmt(s.z)}`,parts[hit.pi].name+'（长×高×深，按当前摆放）',E.map(([a,c])=>line(cs[a],cs[c],true)),cs[7].clone());return}
+ if(mode=='dia'){if(f.type!='cyl'){flash('这里不是圆柱面，请点孔壁或圆柱外表面');return}const rad=hit.local.clone().sub(f.ax);rad.sub(f.d.clone().multiplyScalar(rad.dot(f.d))).setLength(f.r);
+  const c=hit.local.clone().sub(rad);addMeasure('直径',`Ø ${fmt(2*f.r)} mm`,`半径 ${fmt(f.r)} · ${parts[hit.pi].name}`,[faceMesh(f,MRED,.35),line(c.clone().sub(rad),c.clone().add(rad)),dot(c.clone().add(rad)),dot(c.clone().sub(rad))],c);return}
+ if(mode=='pt'){const s=snapPoint(hit,cx,cy);pend.push(s.p);if(pend.length==1){pendObj=[dot(s.p,1.2)];pendObj.forEach(o=>mgrp.add(o));$('modeT').textContent='点到点：点第二个点';return}
+  const[a,b]=pend;pend=[];pendObj.forEach(o=>o.removeFromParent());pendObj=null;const dW=toW(b.clone().sub(a));
+  addMeasure('点到点',fmt(a.distanceTo(b))+' mm',`ΔX ${fmt(dW.x)} · ΔY ${fmt(dW.y)} · ΔZ ${fmt(dW.z)}`,[line(a,b),dot(a),dot(b)],a.clone().add(b).multiplyScalar(.5));$('modeT').textContent='点到点：点第一个点（靠近角点会吸附）';return}
+ if(mode=='face'){if(f.type=='other'){flash('请点平面、孔或圆柱面');return}pend.push(f);if(pend.length==1){pendObj=[faceMesh(f,0x0b4f8a,.5)];pendObj.forEach(o=>mgrp.add(o));$('modeT').textContent='面到面：点第二个面（'+describe(f)+'）';return}
+  const[A,B]=pend;pend=[];pendObj.forEach(o=>o.removeFromParent());pendObj=null;$('modeT').textContent='面到面：点第一个面';faceRel(A,B)}}
+function faceRel(A,B){const objs=[faceMesh(A,MRED,.3),faceMesh(B,MRED,.3)];const deg=x=>THREE.MathUtils.radToDeg(Math.acos(Math.min(1,Math.abs(x))));
+ if(A.type=='cyl'&&B.type=='plane')[A,B]=[B,A];
+ if(A.type=='plane'&&B.type=='plane'){const ang=deg(A.n.dot(B.n));if(ang<.3){const d=B.cen.clone().sub(A.cen).dot(A.n),p2=A.cen.clone().add(A.n.clone().multiplyScalar(d));return addMeasure('面到面距离',fmt(d)+' mm','两平面平行',[...objs,line(A.cen,p2),dot(A.cen),dot(p2)],A.cen.clone().add(p2).multiplyScalar(.5))}
+  return addMeasure('面夹角',ang.toFixed(2)+'°',`补角 ${(180-ang).toFixed(2)}°`,[...objs,line(A.cen,B.cen,true)],A.cen.clone().add(B.cen).multiplyScalar(.5))}
+ if(A.type=='plane'&&B.type=='cyl'){const s=Math.abs(B.d.dot(A.n));if(s<.005){const d=B.ax.clone().sub(A.cen).dot(A.n),p2=B.ax.clone().sub(A.n.clone().multiplyScalar(d));
+  return addMeasure('孔中心到面',fmt(d)+' mm',`孔 Ø ${fmt(2*B.r)}，轴线与平面平行`,[...objs,line(B.ax,p2),dot(B.ax),dot(p2)],B.ax.clone().add(p2).multiplyScalar(.5))}
+  const ang=90-deg(s);return addMeasure('轴线与面夹角',(90-ang).toFixed(2)+'°',`孔 Ø ${fmt(2*B.r)}`,[...objs,line(A.cen,B.ax,true)],A.cen.clone().add(B.ax).multiplyScalar(.5))}
+ if(A.type=='cyl'&&B.type=='cyl'){const ang=deg(A.d.dot(B.d));if(ang<.3){const v=B.ax.clone().sub(A.ax);const along=A.d.clone().multiplyScalar(v.dot(A.d));const perp=v.sub(along),p2=A.ax.clone().add(perp);
+  return addMeasure('孔距（轴线距离）',fmt(perp.length())+' mm',`Ø ${fmt(2*A.r)} 与 Ø ${fmt(2*B.r)}`,[...objs,line(A.ax,p2),dot(A.ax),dot(p2)],A.ax.clone().add(p2).multiplyScalar(.5))}
+  return addMeasure('轴线夹角',ang.toFixed(2)+'°','两轴线不平行',[...objs,line(A.ax,B.ax,true)],A.ax.clone().add(B.ax).multiplyScalar(.5))}}
+let flashT=0;function flash(t){const m=$('modeT');m.textContent=t;m.style.color='#c1121f';clearTimeout(flashT);flashT=setTimeout(()=>{m.style.color='';if(mode)setMode(mode),setMode(mode)},1600)}
+function hover(){if(!mouse||!mode||!parts.length){$('tip').style.display='none';return}hov.clear();const hit=pick(mouse.x,mouse.y);const tip=$('tip');if(!hit){tip.style.display='none';return}
+ const fi=faceOf(hit.pi,hit.tri),f=faceInfo(hit.pi,fi),b=view.getBoundingClientRect();let text='';
+ if(mode=='pt'){const s=snapPoint(hit,mouse.x,mouse.y);const d=dot(s.p,s.snap?1.4:.9);d.material.color.set(s.snap?'#c1121f':'#0b4f8a');hov.add(d);text=s.snap?'吸附角点':'表面点'}
+ else if(mode=='box'){text=parts[hit.pi].name}
+ else{const ok=mode=='floor'?f.type=='plane':mode=='dia'?f.type=='cyl':f.type!='other';hov.add(faceMesh(f,ok?0x0b4f8a:0x888888,.4));text=describe(f)}
+ hov.position.copy(root.position);hov.quaternion.copy(root.quaternion);
+ tip.textContent=text;tip.style.display='block';tip.style.left=(mouse.x-b.left+14)+'px';tip.style.top=(mouse.y-b.top+14)+'px'}
+let down=null,ptype='mouse';const coarse=matchMedia('(pointer:coarse)').matches;if(coarse)$('dropH').textContent='打开一个 STEP 文件';
+r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];ptype=e.pointerType});
+r.domElement.addEventListener('pointermove',e=>{if(e.pointerType=='touch')return;mouse={x:e.clientX,y:e.clientY};hoverDirty=true});
+r.domElement.addEventListener('pointerleave',()=>{mouse=null;hov.clear();$('tip').style.display='none'});
+r.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<(e.pointerType=='touch'?12:5)&&parts.length)onClick(e.clientX,e.clientY);down=null});
+// ---------- loop ----------
+function loop(){ctr.update();if(hoverDirty){hoverDirty=false;hover()}
+ measures.forEach(m=>{const s=toScreen(m.at);m.el.style.display=s.z>1?'none':'';m.el.style.left=s.x+'px';m.el.style.top=s.y+'px'});
+ r.render(scene,cam);requestAnimationFrame(loop)}
+window.openFromNative=async(tok,name)=>{try{const b=await (await fetch(OCCT+'open/'+encodeURIComponent(tok))).arrayBuffer();openBuf(b,name)}catch(e){console.warn(e)}};
+try{window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.ready&&window.webkit.messageHandlers.ready.postMessage(1)}catch(e){}
+size();loop();window.__app={pick,setUp,explode,select,openBuf,parts:()=>parts,setMode,onClick,toScreen,measures:()=>measures,setView,cam,root,faceInfo,faceOf};
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol=="https:"||location.hostname=="localhost")navigator.serviceWorker&&navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body></html>
