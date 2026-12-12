@@ -46,7 +46,7 @@ select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding
 #drop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px}
 #drop .card{max-width:520px;text-align:center}#drop svg{width:min(300px,60vw);height:auto;color:var(--pr)}
 #drop h2{font-size:clamp(26px,4vw,40px);line-height:1.08;margin:10px 0 8px;font-weight:600}#drop p{color:var(--mut);margin:6px 0 16px}
-#drop.over{background:var(--prl)}#recent{margin-top:10px}
+#drop.over{background:var(--prl)}.eng{color:var(--mut);font-size:13px;margin-top:10px;min-height:1.4em}.eng.err{color:#c1121f}#recent{margin-top:10px}
 #load{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 85%,transparent)}
 #load .box{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:18px 22px;min-width:260px}
 #load .bar{height:4px;background:var(--ln);border-radius:2px;overflow:hidden;margin-top:10px}#load .bar i{display:block;height:100%;width:30%;background:var(--pr);animation:mv 1.2s infinite ease-in-out}
@@ -65,7 +65,7 @@ select{background:var(--pn);border:1px solid var(--ln);border-radius:7px;padding
 <svg viewBox="0 0 300 190" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M40 120 150 160 260 120 150 80Z" fill="currentColor" fill-opacity=".08"/><path d="M80 112V62l60 22v50l-60-22Z" fill="currentColor" fill-opacity=".18"/><path d="M140 84l60-22v50l-60 22" fill="currentColor" fill-opacity=".3"/><path d="M80 62l60-22 60 22-60 22Z" fill="currentColor" fill-opacity=".1"/><path d="M58 128 150 162" stroke="#c1121f" stroke-dasharray="4 4"/><circle cx="58" cy="128" r="4" fill="#c1121f" stroke="none"/><circle cx="150" cy="162" r="4" fill="#c1121f" stroke="none"/><text x="78" y="166" fill="#c1121f" stroke="none" font-size="13" font-family="Literata,serif">1 450.0 mm</text></svg>
 <h2 id="dropH">把 STEP 文件拖到这里</h2>
 <p>支持 .step / .stp / .iges / .igs / .brep。文件只在这台设备上解析，不会上传。</p>
-<button id="openBig" class="on">选择文件…</button><div id="recent"></div>
+<button id="openBig" class="on">选择文件…</button> <button id="retry" hidden>重试</button><div id="eng" class="eng"></div><div id="recent"></div>
 </div></div>
 <div id="labels"></div><div id="quick"><button id="undoBtn" disabled>↶ 撤销</button><button id="unhide" hidden></button></div><div id="mode"><span id="modeT"></span><button id="modeX" aria-label="退出测量">退出</button></div><div id="tip"></div><div id="sel"></div>
 <div id="load"><div class="box"><b id="lt">正在打开…</b><div class="note" id="ls"></div><div class="bar"><i></i></div></div></div>
@@ -125,38 +125,62 @@ let grid=null,R=1000,parts=[],tree=null,modelC=new THREE.Vector3(),clip=new THRE
 function size(){const w=view.clientWidth,h=view.clientHeight;r.setSize(w,h);cam.aspect=w/Math.max(h,1);cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(view);
 // ---------- loading ----------
+// ---- engine: downloaded once with real progress, then handed to a worker (no network inside the worker) ----
+const WASM_SIZE=7604031,ENGINE_CACHE='step-engine-v1';let engine=null,engineP=null,engineMsg='';
+function engStatus(t,err){engineMsg=t;const e=$('eng');if(e){e.textContent=t;e.className=err?'eng err':'eng'}if($('load').style.display=='flex'&&!err)stage(t)}
+async function fetchBytes(url,expected,label){const ac=new AbortController();let last=Date.now(),got=0;const iv=setInterval(()=>{if(Date.now()-last>25000)ac.abort()},2000);
+ try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error('服务器返回 '+r.status);
+  if(!r.body||!r.body.getReader){const b=await r.arrayBuffer();return b}
+  const rd=r.body.getReader(),chunks=[];for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;last=Date.now();
+   if(label)engStatus(label+' '+(got/1048576).toFixed(1)+' / '+(expected/1048576).toFixed(1)+' MB')}
+  const out=new Uint8Array(got);let o=0;for(const c of chunks){out.set(c,o);o+=c.length}return out.buffer}
+ catch(e){if(e.name=='AbortError')throw new Error('网络太慢，已经 25 秒没有收到数据');throw new Error(e.message=='Failed to fetch'||e.message=='Load failed'?'连不上服务器':e.message)}
+ finally{clearInterval(iv)}}
+function loadEngine(){if(engineP)return engineP;engStatus('正在下载解析引擎…');
+ engineP=(async()=>{const[js,wasm]=await Promise.all([fetchBytes(OCCT+'occt-import-js.js',0).then(b=>new TextDecoder().decode(b)),fetchBytes(OCCT+'occt-import-js.wasm',WASM_SIZE,'下载解析引擎')]);
+  if(wasm.byteLength<WASM_SIZE*.95)throw new Error('下载不完整');engine={js,wasm};
+  try{if(window.caches&&(location.protocol=='https:'||location.hostname=='localhost')){const c=await caches.open(ENGINE_CACHE);await c.put(new URL(OCCT+'occt-import-js.wasm',location.href).href,new Response(wasm.slice(0),{headers:{'Content-Type':'application/wasm'}}))}}catch(e){}
+  engStatus('解析引擎已就绪');return engine})();
+ engineP.catch(e=>{engineP=null;engStatus('解析引擎下载失败：'+e.message+'。请换个网络后点“重试”。',true)});return engineP}
 function parseCAD(o,buf,ext){const p={linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:0.0008,angularDeflection:0.3};
 const u=new Uint8Array(buf),x=ext;const res=x=='igs'||x=='iges'?o.ReadIgesFile(u,p):x=='brep'||x=='brp'?o.ReadBrepFile(u,p):o.ReadStepFile(u,p);
 if(!res.success)throw new Error('文件无法解析');const tr=[];
 const meshes=res.meshes.map(m=>{const pos=new Float32Array(m.attributes.position.array),idx=new Uint32Array(m.index.array);const nm=m.attributes.normal?new Float32Array(m.attributes.normal.array):null;
 tr.push(pos.buffer,idx.buffer);if(nm)tr.push(nm.buffer);return{name:m.name||'',color:m.color||null,pos,nm,idx,faces:(m.brep_faces||[]).map(f=>[f.first,f.last])}});
 return{res:{root:res.root,meshes},tr}}
-const workerSrc=`importScripts('${OCCT}occt-import-js.js');const parseCAD=${parseCAD.toString()};
-const P=occtimportjs({locateFile:f=>'${OCCT}'+f});
-onmessage=async e=>{try{const o=await P;postMessage({st:'parse'});const r=parseCAD(o,e.data.buf,e.data.ext);postMessage({res:r.res},r.tr)}catch(err){postMessage({err:String(err.message||err)})}}`;
 let worker=null,noWorker=!!window.FORCE_MAIN_THREAD,mainOcct=null;
-function getWorker(){if(!worker)worker=new Worker(URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'})));return worker}
-function loadMain(){if(mainOcct)return mainOcct;return mainOcct=new Promise((ok,no)=>{const s=document.createElement('script');s.src=OCCT+'occt-import-js.js';s.onload=()=>occtimportjs({locateFile:f=>OCCT+f}).then(ok,no);s.onerror=()=>no(new Error('解析引擎加载失败'));document.head.appendChild(s)})}
-async function parseMain(buf,ext){stage('加载解析引擎');const o=await loadMain();stage('解析几何（这期间画面会暂停一下）');await new Promise(r=>setTimeout(r,50));return parseCAD(o,buf,ext).res}
+function getWorker(){if(worker)return worker;
+ const src=engine.js+`\n;const parseCAD=${parseCAD.toString()};let P=null;
+onmessage=async e=>{if(e.data.wasm){P=occtimportjs({wasmBinary:e.data.wasm});P.then(()=>postMessage({ready:1}),err=>postMessage({err:'引擎初始化失败：'+(err&&err.message||err)}));return}
+try{const o=await P;postMessage({st:'parse'});const r=parseCAD(o,e.data.buf,e.data.ext);postMessage({res:r.res},r.tr)}catch(err){postMessage({err:String(err.message||err)})}}`;
+ worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));const w=engine.wasm.slice(0);worker.postMessage({wasm:w},[w]);return worker}
+function loadMain(){if(mainOcct)return mainOcct;return mainOcct=new Promise((ok,no)=>{const s=document.createElement('script');s.src=OCCT+'occt-import-js.js';s.onload=()=>occtimportjs({wasmBinary:engine.wasm.slice(0)}).then(ok,no);s.onerror=()=>no(new Error('解析引擎加载失败'));document.head.appendChild(s)})}
+async function parseMain(buf,ext){stage('启动解析引擎');const o=await loadMain();stage('解析几何（这期间画面会暂停一下）');await new Promise(r=>setTimeout(r,50));return parseCAD(o,buf,ext).res}
 function parseWorker(buf,ext){return new Promise((ok,no)=>{let w;try{w=getWorker()}catch(e){no(e);return}let started=false;
- w.onmessage=e=>{if(e.data.st){started=true;stage('解析几何（大装配可能要十几秒）')}else if(e.data.err)no(Object.assign(new Error(e.data.err),{parse:started}));else ok(e.data.res)};
- w.onerror=e=>{e.preventDefault&&e.preventDefault();no(new Error(e.message||'worker'))};w.postMessage({buf:buf.slice(0),ext})})}
+ w.onmessage=e=>{if(e.data.ready)return;if(e.data.st){started=true;stage('解析几何（大装配可能要十几秒）')}else if(e.data.err)no(Object.assign(new Error(e.data.err),{parse:started}));else ok(e.data.res)};
+ w.onerror=e=>{e.preventDefault&&e.preventDefault();no(new Error(e.message||'worker'))};stage('启动解析引擎');w.postMessage({buf:buf.slice(0),ext})})}
 let tStart=0,tInt=0;
 function busy(on,t,s){$('load').style.display=on?'flex':'none';if(t)$('lt').textContent=t;if(s!=null)$('ls').textContent=s;clearInterval(tInt);
  if(on){tStart=performance.now();tInt=setInterval(()=>{$('ls').dataset.t=((performance.now()-tStart)/1000|0);$('ls').textContent=($('ls').dataset.s||'')+' · 已用 '+$('ls').dataset.t+' 秒'},500)}}
 function stage(s){$('ls').dataset.s=s;$('ls').textContent=s}
+let pendingOpen=null;
+function failOpen(msg){busy(false);$('drop').style.display='flex';$('drop').querySelector('p').textContent=msg}
 async function openBuf(buf,name,save=true){
- const ext=(name.split('.').pop()||'').toLowerCase();if(!/^(step|stp|iges|igs|brep|brp)$/.test(ext)){$('drop').style.display='flex';$('drop').querySelector('p').textContent='「'+name+'」不是 STEP / IGES / BREP 文件，请重新选择。';return}$('drop').style.display='none';busy(true,'正在打开 '+name);stage(worker?'解析几何':'加载解析引擎（首次约 7 MB）');
- if(save)saveRecent(name,buf);
+ const ext=(name.split('.').pop()||'').toLowerCase();if(!/^(step|stp|iges|igs|brep|brp)$/.test(ext)){failOpen('「'+name+'」不是 STEP / IGES / BREP 文件，请重新选择。');return}$('drop').style.display='none';busy(true,'正在打开 '+name);stage(engine?'启动解析引擎':(engineMsg||'正在下载解析引擎…'));
+ if(save)saveRecent(name,buf);pendingOpen=[buf,name];
+ try{await loadEngine()}catch(e){$('eng').textContent='';failOpen('解析引擎下载失败：'+e.message+'。文件还没打开，换个网络（比如从 5G 换到 Wi-Fi）后点下面的“重试”。');$('retry').hidden=false;return}
+ pendingOpen=null;$('retry').hidden=true;
  let res=null,errMsg='';
  if(!noWorker){try{res=await parseWorker(buf,ext)}catch(e){if(e.parse)errMsg=e.message;else{noWorker=true;try{worker&&worker.terminate()}catch(_){}worker=null}}}
  if(!res&&noWorker&&!errMsg){try{res=await parseMain(buf.slice(0),ext)}catch(e){errMsg=e.message}}
- if(!res){busy(false);$('drop').style.display='flex';$('drop').querySelector('p').textContent='打开失败：'+(errMsg||'未知错误')+'。请确认文件是 STEP / IGES 格式。';return}
+ if(!res){failOpen('打开失败：'+(errMsg||'未知错误')+'。请确认文件是 STEP / IGES 格式。');return}
  stage('构建模型');await new Promise(r=>setTimeout(r,30));
  if(/^(step|stp)$/.test(ext)&&res.meshes.some(m=>!m.name)){try{nameBodies(new TextDecoder('utf-8').decode(buf),res.meshes)}catch(e){console.warn(e)}}build(res,name);busy(false);
 }
 $('file').onchange=e=>{const f=e.target.files[0];if(f)f.arrayBuffer().then(b=>openBuf(b,f.name));e.target.value=''};
 $('openBtn').onclick=$('openBig').onclick=()=>$('file').click();
+$('retry').onclick=()=>{$('retry').hidden=true;if(pendingOpen)openBuf(pendingOpen[0],pendingOpen[1],false);else loadEngine().catch(()=>{$('retry').hidden=false})};
+setTimeout(()=>loadEngine().catch(()=>{$('retry').hidden=false}),300);
 ['dragover','dragenter'].forEach(t=>view.addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')}));
 view.addEventListener('dragleave',()=>$('drop').classList.remove('over'));
 view.addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');const f=e.dataTransfer.files[0];if(f)f.arrayBuffer().then(b=>openBuf(b,f.name))});
