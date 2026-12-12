@@ -1,11 +1,11 @@
 {
- "name": "STEP 查看器",
- "short_name": "STEP 查看器",
+ "name": "Ellumin 3D 查看器",
+ "short_name": "Ellumin 3D",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#0b4f8a",
- "theme_color": "#0b4f8a",
+ "background_color": "#1B3655",
+ "theme_color": "#1B3655",
  "icons": [
   {
    "src": "icon-192.png",
